@@ -1,0 +1,12 @@
+# Dependencies and build output
+node_modules/
+dist/
+.angular/
+
+# Secrets: tokens, env files, clasp login
+.env*
+.clasprc.json
+
+# Local-only settings
+.claude/settings.local.json
+.impeccable/config.local.json
