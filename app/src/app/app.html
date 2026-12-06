@@ -1,0 +1,16 @@
+<main>
+  <router-outlet />
+</main>
+
+@if (!onSetup()) {
+  @if (!onAdd()) {
+    <a class="fab" routerLink="/add" [attr.aria-label]="S.addLabel">+</a>
+  }
+  <nav class="tabs">
+    @for (t of tabs; track t.path) {
+      <a [routerLink]="t.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: t.exact }">
+        {{ t.label }}
+      </a>
+    }
+  </nav>
+}
