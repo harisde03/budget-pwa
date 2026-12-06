@@ -18,7 +18,8 @@
   --on-press: #fbf6ea;
   --link: light-dark(#7b2d3b, #e29aa6);
 
-  --bar: light-dark(#1d2321, #0c0e0f);
+  /* One ink in both schemes: it is also the manifest theme_color, which Android paints under the tab bar. */
+  --bar: #1d2321;
   --on-bar: #f3efe4;
   --on-bar-muted: #a9a492;
   --bar-rule: light-dark(transparent, #2c3236);

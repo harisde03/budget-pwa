@@ -23,7 +23,7 @@ colors:
   rule: "#d6cdb6"
   rule-dark: "#30363a"
   bar: "#1d2321"
-  bar-dark: "#0c0e0f"
+  bar-dark: "#1d2321"
   on-bar: "#f3efe4"
   on-bar-muted: "#a9a492"
   bar-rule-dark: "#2c3236"
@@ -158,7 +158,7 @@ A printed-note palette: one saturated maroon, warm paper, near-black ink, and tw
 - **Ink** (`ink` / `ink-dark`): body text, strong rules, the selected segment fill.
 - **Faded Ink** (`muted`): secondary text, hints, row chevrons at rest.
 - **Hairline** (`rule`): row separators.
-- **Bar Ink** (`bar`): the tab bar ground, with `on-bar` and `on-bar-muted` for active and resting tabs. In dark only, the bar takes a top hairline (`bar-rule-dark`) so it separates from the dark paper.
+- **Bar Ink** (`bar`): the tab bar ground, the same ink in both schemes and also the manifest `theme_color`, so the Android navigation strip below the bar matches it; with `on-bar` and `on-bar-muted` for active and resting tabs. In dark only, the bar takes a top hairline (`bar-rule-dark`) so it separates from the dark paper.
 - **On Note** (`on-note`, `on-press`): the paper-white text set on maroon.
 
 ### Signal
