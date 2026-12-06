@@ -28,7 +28,8 @@ function waves(width: number, y0: number, rows: number, gap: number) {
   return d;
 }
 
-const ROSETTE = rosette(540, 96, 104, 15, 12, 14) + rosette(540, 96, 64, 10, 9, 10);
+// Centred low: clears the top edge (an installed app sits right under a flat status bar) and bleeds off the bottom.
+const ROSETTE = rosette(540, 130, 104, 15, 12, 14) + rosette(540, 130, 64, 10, 9, 10);
 const WAVES = waves(640, 18, 9, 15);
 
 /** The banknote band every screen opens on: title at left, the screen's figure (projected) at bottom right. */
