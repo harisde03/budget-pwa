@@ -115,3 +115,43 @@ export function untilBlank(rows: unknown[][]): unknown[][] {
   const end = rows.findIndex((r) => r[0] === '');
   return end < 0 ? rows : rows.slice(0, end);
 }
+
+/** Rule 17: sheet dates travel as YYYY-MM-DD in the script's time zone (Asia/Jakarta, same as the sheet). */
+export function ymd(v: unknown): string | null {
+  return v instanceof Date ? Utilities.formatDate(v, Session.getScriptTimeZone(), 'yyyy-MM-dd') : null;
+}
+
+/** Pure: "YYYY-MM-DD" → [y, m, d] when it names a real calendar date, else null. */
+export function parseYmd(s: unknown): [number, number, number] | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(s));
+  if (!m) return null;
+  const [y, mo, d] = [+m[1], +m[2], +m[3]];
+  const t = new Date(Date.UTC(y, mo - 1, d));
+  return t.getUTCFullYear() === y && t.getUTCMonth() === mo - 1 && t.getUTCDate() === d ? [y, mo, d] : null;
+}
+
+/** Pure: "YYYY-MM" → [y, m], else null. */
+export function parseMonth(s: unknown): [number, number] | null {
+  const m = /^(\d{4})-(\d{2})$/.exec(String(s));
+  return m && +m[2] >= 1 && +m[2] <= 12 ? [+m[1], +m[2]] : null;
+}
+
+/** Rule 20: reads are cached 60 s, keyed by a generation that every write bumps. */
+export function cached<T>(key: string, fn: () => T): T {
+  const gen = PropertiesService.getScriptProperties().getProperty('cacheGen') ?? '0';
+  const cache = CacheService.getScriptCache();
+  const k = `${gen}:${key}`;
+  const hit = cache.get(k);
+  if (hit) return JSON.parse(hit);
+  const v = fn();
+  try {
+    cache.put(k, JSON.stringify(v), 60);
+  } catch {
+    // over the 100 KB value limit: serve uncached
+  }
+  return v;
+}
+
+export function bustCache() {
+  PropertiesService.getScriptProperties().setProperty('cacheGen', String(Date.now()));
+}

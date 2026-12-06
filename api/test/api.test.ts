@@ -4,6 +4,9 @@ import vm from 'node:vm';
 import { findRun, TABLES } from '../src/sheet';
 import { nextId } from '../src/ids';
 import { toMonth } from '../src/bootstrap';
+import { parseMonth, parseYmd } from '../src/sheet';
+import { sameEntry, validateEntry } from '../src/entries';
+import { parseSummary } from '../src/summary';
 
 // Row 4 of Transactions on the test copy: three blocks, Expenses and Income share headers.
 const tx = [[], [], [], ['', 'ID', 'Date', 'Amount', 'Description', 'Category', 'Transaction', '', 'ID', 'Date', 'Amount', 'Description', 'Category', 'Transaction', '', 'ID', 'Date', 'Amount', 'Description', 'From', 'To']];
@@ -30,6 +33,69 @@ assert.equal(toMonth('dec 2027'), '2027-12');
 assert.equal(toMonth('Category'), null);
 assert.equal(toMonth(''), null);
 
+assert.deepEqual(parseYmd('2026-12-06'), [2026, 12, 6]);
+assert.equal(parseYmd('2026-02-30'), null);
+assert.equal(parseYmd('06/12/26'), null);
+assert.deepEqual(parseMonth('2026-12'), [2026, 12]);
+assert.equal(parseMonth('2026-13'), null);
+
+// Rule 10 and the sign rules.
+const L = { wallets: ['Dompet', 'BSI', 'JAGO'], items: ['Makan', 'Selisih saldo'] };
+const fieldsOf = (f: () => unknown) => {
+  try {
+    f();
+  } catch (e) {
+    return (e as { code: string; fields: Record<string, string> }).code === 'VALIDATION' ? Object.keys((e as { fields: object }).fields) : 'other';
+  }
+  return null;
+};
+const ok = validateEntry('expense', { date: '2026-12-06', amount: 12000, item: 'Makan', wallet: 'Dompet', description: ' Martabak ' }, L);
+assert.deepEqual([ok.ymd, ok.amount, ok.description, ok.a, ok.b], [[2026, 12, 6], 12000, 'Martabak', 'Makan', 'Dompet']);
+assert.equal(fieldsOf(() => validateEntry('expense', { date: '2026-12-06', amount: -5000, item: 'Makan', wallet: 'Dompet' }, L)), null); // negative expense allowed
+assert.deepEqual(fieldsOf(() => validateEntry('expense', { date: '2026-12-06', amount: -5000, item: 'Selisih saldo', wallet: 'Dompet' }, L)), ['amount']);
+assert.deepEqual(fieldsOf(() => validateEntry('income', { date: 'x', amount: 0, item: 'Nope', wallet: 'Bank' }, L)), ['date', 'amount', 'item', 'wallet']);
+assert.deepEqual(fieldsOf(() => validateEntry('transfer', { date: '2026-12-06', amount: 100, from: 'BSI', to: 'BSI' }, L)), ['to']);
+assert.deepEqual(fieldsOf(() => validateEntry('transfer', { date: '2026-12-06', amount: -100, from: 'BSI', to: 'JAGO' }, L)), ['amount']);
+assert.equal(fieldsOf(() => validateEntry('transfer', { date: '2026-12-06', amount: 100, from: 'BSI', to: 'JAGO' }, L)), null);
+
+// CONFLICT check compares what the app loaded with the row now.
+const row = { date: '2026-12-06', amount: 12000, description: 'Martabak PP', item: 'Makan', wallet: 'Dompet' };
+assert.equal(sameEntry('expense', row, { ...row }), true);
+assert.equal(sameEntry('expense', row, { ...row, amount: 13000 }), false);
+
+// Summary parsing, on the test copy's layout (A1:M60, values as getValues returns them).
+const g: unknown[][] = Array.from({ length: 60 }, () => Array(13).fill(''));
+const put = (r: number, c: string, v: unknown) => (g[r - 1][c.charCodeAt(0) - 65] = v);
+put(2, 'J', 'Month: '); put(2, 'L', 'December'); put(3, 'J', 'Year: '); put(3, 'L', 2026);
+put(8, 'G', 'Increase in total savings'); put(9, 'G', 672919); put(9, 'J', '#N/A');
+put(10, 'C', 'START BALANCE '); put(10, 'D', 'EXPECTED'); put(10, 'E', ' END BALANCE'); put(10, 'G', 'Saved this month'); put(10, 'J', 'Gain in portfolio today');
+put(11, 'C', 10074750); put(11, 'D', 17434750); put(11, 'E', 10747669);
+put(14, 'B', 'Balance Distribution');
+[['Dompet', 122000, 0.11], ['BSI', 239250, 0.22], ['RDN', 1000000, 0.1]].forEach(([n, b, s], i) => { put(15 + i, 'B', n); put(15 + i, 'C', b); put(15 + i, 'M', s); });
+put(18, 'B', 'Direct'); put(18, 'C', 1109250); put(18, 'L', 3608750); put(18, 'M', 'Float');
+put(19, 'B', 'Indirect'); put(19, 'C', 9638419); put(19, 'L', 10747669); put(19, 'M', 'Full');
+put(20, 'B', 'Portfolio'); put(20, 'C', 11597419); put(20, 'L', 21345089); put(20, 'M', 'Asset');
+put(21, 'B', 'Lent this month'); put(21, 'C', 396000); put(21, 'L', 0); put(21, 'M', 'Repaid');
+put(23, 'B', 'Money Usage by Categories');
+put(24, 'A', 0.24); put(24, 'B', 'Needs'); put(24, 'C', 2810000); put(24, 'L', 157000); put(24, 'M', 0.06);
+put(25, 'B', 'Total'); put(25, 'C', 11500000);
+put(27, 'B', 'Expenses'); put(27, 'H', 'Income');
+put(28, 'D', 'Planned'); put(28, 'E', 'Actual'); put(28, 'F', 'Diff.'); put(28, 'J', 'Planned'); put(28, 'K', 'Actual'); put(28, 'L', 'Diff.');
+put(29, 'B', 'Budget'); put(29, 'C', 'Category'); put(29, 'H', 'Budget'); put(29, 'I', 'Category');
+put(30, 'B', 'Makan'); put(30, 'C', 'Needs'); put(30, 'D', 500000); put(30, 'E', 88000); put(30, 'F', 412000);
+put(30, 'H', 'Slip Kominsa'); put(30, 'I', 'Income'); put(30, 'J', 10430000); put(30, 'K', 5430000); put(30, 'L', 5000000);
+put(31, 'B', 'Kos'); put(31, 'C', 'Needs'); put(31, 'D', 710000); put(31, 'E', 0); put(31, 'F', 710000);
+const sum = parseSummary(g, '2026-12');
+const g2 = g.map((r) => [...r]);
+g2[9][6] = 'Spent this month'; g2[8][6] = -3968974; // November's sign-flipped label
+assert.equal(parseSummary(g2, '2026-11').savedThisMonth, -3968974);
+assert.deepEqual([sum.startBalance, sum.expected, sum.endBalance, sum.savedThisMonth, sum.portfolioGainToday], [10074750, 17434750, 10747669, 672919, null]);
+assert.deepEqual(sum.wallets, [{ name: 'Dompet', balance: 122000, share: 0.11 }, { name: 'BSI', balance: 239250, share: 0.22 }, { name: 'RDN', balance: 1000000, share: 0.1 }]);
+assert.deepEqual(sum.totals, { direct: 1109250, indirect: 9638419, portfolio: 11597419, lentThisMonth: 396000, repaidThisMonth: 0, float: 3608750, full: 10747669, asset: 21345089 });
+assert.deepEqual(sum.categories, [{ name: 'Needs', planned: 2810000, actual: 157000, pctUsed: 0.06 }]);
+assert.deepEqual(sum.expenseItems.map((i) => [i.name, i.planned, i.actual]), [['Makan', 500000, 88000], ['Kos', 710000, 0]]);
+assert.deepEqual(sum.incomeItems, [{ name: 'Slip Kominsa', category: 'Income', planned: 10430000, actual: 5430000, diff: 5000000 }]);
+
 // Built bundle: entry points are top-level functions, and a bad token touches nothing.
 const ctx: Record<string, any> = {
   PropertiesService: { getScriptProperties: () => ({ getProperty: (k: string) => (k === 'API_TOKEN' ? 'secret' : null) }) },
@@ -38,7 +104,7 @@ const ctx: Record<string, any> = {
   console,
 };
 vm.runInNewContext(readFileSync('dist/Code.js', 'utf8'), ctx);
-for (const g of ['doPost', 'onEdit', 'setupIds']) assert.equal(typeof ctx[g], 'function', g);
+for (const fn of ['doPost', 'onEdit', 'setupIds']) assert.equal(typeof ctx[fn], 'function', fn);
 const post = (body: string) => ctx.doPost({ postData: { contents: body } });
 assert.equal(post('{"action":"bootstrap"}').error.code, 'UNAUTHORIZED');
 assert.equal(post('{"token":"wrong","action":"bootstrap"}').error.code, 'UNAUTHORIZED');

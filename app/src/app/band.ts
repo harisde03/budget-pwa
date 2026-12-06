@@ -41,7 +41,10 @@ const WAVES = waves(640, 18, 9, 15);
       <path class="rosette" [attr.d]="rosette" />
     </svg>
     <div class="inner">
-      <h1>{{ title() }}</h1>
+      <div class="head">
+        <h1>{{ title() }}</h1>
+        <ng-content select="[bandNav]" />
+      </div>
       <div class="value"><ng-content /></div>
     </div>
   `,
@@ -81,6 +84,12 @@ const WAVES = waves(640, 18, 9, 15);
       padding: 1.25rem 1.25rem 1rem;
       display: grid;
       align-content: end;
+      gap: 0.75rem;
+    }
+    .head {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
       gap: 0.75rem;
     }
     h1 {

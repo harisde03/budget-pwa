@@ -15,6 +15,8 @@ export class ApiError extends Error {
 }
 
 const KEY = 'budget.connection';
+/** Writes take 3-8 s; past this the connection is treated as gone. A retried create is safe (clientId). */
+const TIMEOUT_MS = 45_000;
 
 function load(): Connection | null {
   try {
@@ -34,17 +36,20 @@ export class Api {
     this.connection.set(c);
   }
 
-  /** POST { token, action, params } as text/plain, so the browser sends no CORS preflight. */
-  async call<T>(action: string, params: object = {}, conn = this.connection()): Promise<T> {
+  /** POST { token, action, clientId?, params } as text/plain, so the browser sends no CORS preflight. */
+  async call<T>(action: string, params: object = {}, opts: { clientId?: string; conn?: Connection | null } = {}): Promise<T> {
+    const conn = opts.conn === undefined ? this.connection() : opts.conn;
     if (!conn) throw new ApiError('UNCONFIGURED', S.errors['UNCONFIGURED']);
     let res: Response;
     try {
       res = await fetch(conn.url, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ token: conn.token, action, params }),
+        body: JSON.stringify({ token: conn.token, action, clientId: opts.clientId, params }),
+        signal: AbortSignal.timeout(TIMEOUT_MS),
       });
-    } catch {
+    } catch (e) {
+      if (e instanceof DOMException && e.name === 'TimeoutError') throw new ApiError('TIMEOUT', S.errors['TIMEOUT']);
       throw new ApiError('OFFLINE', S.errors['OFFLINE']);
     }
     // The Angular service worker turns a network failure into a 504 instead of rejecting.

@@ -4,6 +4,7 @@ import { Api, ApiError } from './api';
 import { Band } from './band';
 import { Icon } from './icon';
 import { S } from './strings';
+import { Boot, Store, Summary } from './store';
 import { Theme, ThemePref } from './theme';
 
 const MONTH = new Intl.DateTimeFormat('en-GB', { month: 'long', year: 'numeric' });
@@ -93,6 +94,7 @@ export class More {
 })
 export class Setup {
   protected readonly api = inject(Api);
+  private readonly store = inject(Store);
   private readonly router = inject(Router);
   protected readonly S = S;
   protected readonly busy = signal(false);
@@ -105,8 +107,9 @@ export class Setup {
     this.show('', false);
     try {
       // bootstrap proves the URL and token work before anything is stored.
-      const data = await this.api.call<{ wallets: unknown[] }>('bootstrap', {}, { url, token });
+      const data = await this.api.call<Boot & { summary: Summary }>('bootstrap', { month: this.store.month() }, { conn: { url, token } });
       this.api.save({ url, token });
+      this.store.setBoot(data, data.summary);
       this.show(S.setup.connected(data.wallets.length), false);
       setTimeout(() => this.router.navigateByUrl('/'), 1200);
     } catch (e) {

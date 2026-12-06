@@ -4,6 +4,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map } from 'rxjs';
 import { Api } from './api';
 import { ICONS, Icon } from './icon';
+import { Store } from './store';
 import { S } from './strings';
 import { Theme } from './theme';
 
@@ -36,5 +37,7 @@ export class App {
 
   constructor() {
     inject(Theme); // applies the saved theme at start-up
+    // Fresh wallets, items and this month's figures on every open; the cached copies show meanwhile.
+    if (this.api.connection()) inject(Store).refreshBoot();
   }
 }
