@@ -1,107 +1,283 @@
+/* Uang Kertas: note-paper ground, Rp100.000 maroon band, ink tab bar. See .impeccable/surfaces for the direction. */
 :root {
   color-scheme: light dark;
-  --tabs-h: 3.5rem;
-  --bg: light-dark(#f7f7f5, #121212);
-  --surface: light-dark(#ffffff, #1d1d1d);
-  --text: light-dark(#1a1a1a, #ececec);
-  --muted: light-dark(#5f5f5f, #a8a8a8);
-  --line: light-dark(#e2e2e2, #333333);
-  --accent: light-dark(#1f6f50, #5fc79c);
-  --on-accent: light-dark(#ffffff, #0d2a1f);
-  --error: light-dark(#b3261e, #f2a29d);
+  --measure: 36rem;
+  --bar-h: 4rem;
+
+  --paper: light-dark(#f3efe4, #15181a);
+  --ink: light-dark(#1d2321, #ece6d6);
+  --muted: light-dark(#5f5a4b, #a8a28f);
+  --rule: light-dark(#d6cdb6, #30363a);
+  --rule-strong: light-dark(#1d2321, #ece6d6);
+
+  --note: light-dark(#7b2d3b, #5e2232);
+  --on-note: #f6f1e4;
+  --note-mark: light-dark(#c45a6c, #c96a7b);
+  --press: light-dark(#7b2d3b, #9a3d4e);
+  --press-hover: light-dark(#682532, #a94a5b);
+  --on-press: #fbf6ea;
+  --link: light-dark(#7b2d3b, #e29aa6);
+
+  --bar: light-dark(#1d2321, #0c0e0f);
+  --on-bar: #f3efe4;
+  --on-bar-muted: #a9a492;
+  --bar-rule: light-dark(transparent, #2c3236);
+
+  --neg: light-dark(#a8261f, #f08a80);
+  --pos: light-dark(#2c6a45, #84c99d);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
 }
 
 * {
   box-sizing: border-box;
 }
 
+html {
+  background: var(--paper);
+  accent-color: var(--press);
+  caret-color: var(--press);
+}
+
 body {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font: 1rem/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    400 1rem/1.5 'Libre Franklin',
+    system-ui,
+    sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
 }
 
-h1 {
-  font-size: 1.5rem;
-  margin: 0.5rem 0 1rem;
+::selection {
+  background: color-mix(in srgb, var(--note) 28%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+a {
+  color: var(--link);
+  text-underline-offset: 0.2em;
+}
+
+h2 {
+  font-size: 1.125rem;
+  font-weight: 800;
+  margin: 0 0 0.5rem;
+}
+
+.page {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: 1.25rem;
 }
 
 .muted {
   color: var(--muted);
 }
 
-.error {
-  color: var(--error);
+.lede {
+  margin: 0 0 1.5rem;
+  max-width: 60ch;
 }
 
+/* Forms */
 form {
   display: grid;
-  gap: 0.5rem;
+  gap: 1.25rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.375rem;
 }
 
 label {
-  font-weight: 600;
-  margin-top: 0.5rem;
+  font-size: 0.8125rem;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
 }
 
 input,
 button {
   font: inherit;
-  min-height: 3rem;
-  border-radius: 0.5rem;
+  color: inherit;
 }
 
-input {
+input[type='url'],
+input[type='password'],
+input[type='text'] {
   width: 100%;
-  padding: 0 0.75rem;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
+  min-height: 3.25rem;
+  padding: 0 0.125rem;
+  border: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
+  background: transparent;
+  transition: box-shadow 150ms ease-out;
+}
+
+/* A ruled writing line: focus thickens the rule in the link colour. */
+input:focus-visible {
+  outline: none;
+  border-bottom-color: var(--link);
+  box-shadow: 0 1px 0 var(--link);
+}
+
+small {
+  font-size: 0.8125rem;
+}
+
+button {
+  cursor: pointer;
 }
 
 button.primary {
-  margin-top: 1rem;
+  min-height: 3.25rem;
   border: 0;
-  background: var(--accent);
-  color: var(--on-accent);
+  border-radius: 0.25rem;
+  background: var(--press);
+  color: var(--on-press);
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  transition: background-color 150ms ease-out;
+}
+
+button.primary:hover {
+  background: var(--press-hover);
+}
+
+button.primary:disabled {
+  cursor: progress;
+  opacity: 0.7;
+}
+
+button.text {
+  min-height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+.danger,
+.error {
+  color: var(--neg);
+}
+
+.ok {
+  color: var(--pos);
+}
+
+.status {
+  min-height: 1.5rem;
+  margin: 1rem 0;
   font-weight: 600;
 }
 
-button:disabled {
-  opacity: 0.6;
+.status:empty {
+  margin: 0;
 }
 
-button.link {
+/* Ruled rows: lists are rules on paper, never cards. */
+.rows {
+  display: grid;
+  border-top: 2px solid var(--rule-strong);
+  margin-bottom: 2rem;
+}
+
+.rows a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.5rem;
+  border-bottom: 1px solid var(--rule);
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.rows a app-icon {
+  color: var(--muted);
+}
+
+.rows a:hover app-icon {
+  color: var(--ink);
+}
+
+/* Segmented control: native radios, drawn as one ruled strip. */
+.segmented {
   border: 0;
-  background: none;
-  color: var(--error);
+  margin: 0;
   padding: 0;
 }
 
-.list {
+.segmented legend {
+  font-size: 1.125rem;
+  font-weight: 800;
+  margin-bottom: 0.75rem;
+  padding: 0;
+}
+
+.segmented .options {
   display: grid;
-  background: var(--surface);
-  border-radius: 0.75rem;
+  grid-template-columns: repeat(3, 1fr);
+  border: 1px solid var(--rule-strong);
+  border-radius: 0.25rem;
   overflow: hidden;
 }
 
-.list a {
-  display: flex;
-  align-items: center;
-  min-height: 3.25rem;
-  padding: 0 1rem;
-  color: var(--text);
-  text-decoration: none;
-  border-bottom: 1px solid var(--line);
+.segmented label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 3rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
 }
 
-.list a:last-child {
-  border-bottom: 0;
+.segmented label + label {
+  border-left: 1px solid var(--rule-strong);
 }
 
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
+.segmented input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  margin: 0;
+  cursor: pointer;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--ink);
+  color: var(--paper);
+  font-weight: 800;
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: -4px;
+}
+
+.hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
 }

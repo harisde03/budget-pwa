@@ -1,16 +1,19 @@
-<main>
+<main [class.bare]="bare()">
   <router-outlet />
 </main>
 
-@if (!onSetup()) {
+@if (!bare()) {
   @if (!onAdd()) {
-    <a class="fab" routerLink="/add" [attr.aria-label]="S.addLabel">+</a>
+    <a class="fab" routerLink="/add" [attr.aria-label]="S.addLabel"><app-icon name="plus" /></a>
   }
-  <nav class="tabs">
-    @for (t of tabs; track t.path) {
-      <a [routerLink]="t.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: t.exact }">
-        {{ t.label }}
-      </a>
-    }
+  <nav class="tabs" [attr.aria-label]="S.tabsLabel">
+    <div class="tabs-inner">
+      @for (t of tabs; track t.path) {
+        <a [routerLink]="t.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: t.exact }">
+          <app-icon [name]="t.icon" />
+          <span>{{ t.label }}</span>
+        </a>
+      }
+    </div>
   </nav>
 }

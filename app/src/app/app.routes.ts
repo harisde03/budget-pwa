@@ -12,9 +12,9 @@ export const routes: Routes = [
     path: '',
     canActivateChild: [connected],
     children: [
-      { path: '', component: Soon, data: { title: S.tabs.home } },
-      { path: 'transactions', component: Soon, data: { title: S.tabs.transactions } },
-      { path: 'budget', component: Soon, data: { title: S.tabs.budget } },
+      { path: '', component: Soon, data: { title: S.tabs.home, month: true } },
+      { path: 'transactions', component: Soon, data: { title: S.tabs.transactions, month: true } },
+      { path: 'budget', component: Soon, data: { title: S.tabs.budget, month: true } },
       { path: 'portfolio', component: Soon, data: { title: S.tabs.portfolio } },
       { path: 'add', component: Soon, data: { title: S.add } },
       { path: 'more', component: More },

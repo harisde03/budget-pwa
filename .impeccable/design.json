@@ -1,0 +1,634 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-06T06:10:52.332Z",
+  "title": "Design System: Budget",
+  "extensions": {
+    "colorMeta": {
+      "note": {
+        "role": "primary",
+        "displayName": "Rp100.000 Maroon",
+        "canonical": "oklch(41.4% 0.109 12.3)",
+        "tonalRamp": [
+          "#1e0005",
+          "#4a0919",
+          "#732635",
+          "#9a4955",
+          "#c16c77",
+          "#e1969e",
+          "#f4c2c7",
+          "#fde9ea"
+        ]
+      },
+      "note-dark": {
+        "role": "primary",
+        "displayName": "Rp100.000 Maroon (dark)",
+        "canonical": "oklch(34.6% 0.089 6.4)",
+        "tonalRamp": [
+          "#1b0208",
+          "#441220",
+          "#6b2e3d",
+          "#914f5e",
+          "#b77280",
+          "#d79ba6",
+          "#eec5cc",
+          "#faeaec"
+        ]
+      },
+      "on-note": {
+        "role": "neutral",
+        "displayName": "On Note",
+        "canonical": "oklch(95.8% 0.018 89.4)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29261e",
+          "#49453a",
+          "#6a665b",
+          "#8d897d",
+          "#b2aea4",
+          "#d3d1ca",
+          "#efeeec"
+        ]
+      },
+      "note-mark": {
+        "role": "primary",
+        "displayName": "Note Mark",
+        "canonical": "oklch(60.3% 0.136 11.5)",
+        "tonalRamp": [
+          "#220004",
+          "#510017",
+          "#7d1732",
+          "#a53e52",
+          "#cd6274",
+          "#eb8f9c",
+          "#fcbec5",
+          "#ffe7e9"
+        ]
+      },
+      "note-mark-dark": {
+        "role": "primary",
+        "displayName": "Note Mark (dark)",
+        "canonical": "oklch(63.8% 0.121 9.7)",
+        "tonalRamp": [
+          "#200005",
+          "#4d021b",
+          "#772036",
+          "#9e4456",
+          "#c66879",
+          "#e593a0",
+          "#f8c0c7",
+          "#ffe8eb"
+        ]
+      },
+      "press": {
+        "role": "primary",
+        "displayName": "Press Maroon",
+        "canonical": "oklch(41.4% 0.109 12.3)",
+        "tonalRamp": [
+          "#1e0005",
+          "#4a0919",
+          "#732635",
+          "#9a4955",
+          "#c16c77",
+          "#e1969e",
+          "#f4c2c7",
+          "#fde9ea"
+        ]
+      },
+      "press-dark": {
+        "role": "primary",
+        "displayName": "Press Maroon (dark)",
+        "canonical": "oklch(49.1% 0.125 11.7)",
+        "tonalRamp": [
+          "#210004",
+          "#4e0018",
+          "#791e33",
+          "#a04353",
+          "#c86675",
+          "#e7929d",
+          "#f9c0c6",
+          "#ffe8ea"
+        ]
+      },
+      "press-hover": {
+        "role": "primary",
+        "displayName": "Press Maroon Hover",
+        "canonical": "oklch(36.8% 0.097 11.4)",
+        "tonalRamp": [
+          "#1c0106",
+          "#460f1c",
+          "#6f2b38",
+          "#954d58",
+          "#bc707a",
+          "#db99a1",
+          "#f0c4c8",
+          "#fce9eb"
+        ]
+      },
+      "press-hover-dark": {
+        "role": "primary",
+        "displayName": "Press Maroon Hover (dark)",
+        "canonical": "oklch(53.6% 0.126 11.2)",
+        "tonalRamp": [
+          "#210005",
+          "#4e0019",
+          "#791e34",
+          "#a04254",
+          "#c96676",
+          "#e7929d",
+          "#f9c0c6",
+          "#ffe8ea"
+        ]
+      },
+      "on-press": {
+        "role": "neutral",
+        "displayName": "On Press",
+        "canonical": "oklch(97.4% 0.017 88.0)",
+        "tonalRamp": [
+          "#0d0b07",
+          "#29261e",
+          "#49453b",
+          "#6a665b",
+          "#8d897e",
+          "#b1aea4",
+          "#d3d1cb",
+          "#efeeec"
+        ]
+      },
+      "link": {
+        "role": "primary",
+        "displayName": "Link Maroon",
+        "canonical": "oklch(41.4% 0.109 12.3)",
+        "tonalRamp": [
+          "#1e0005",
+          "#4a0919",
+          "#732635",
+          "#9a4955",
+          "#c16c77",
+          "#e1969e",
+          "#f4c2c7",
+          "#fde9ea"
+        ]
+      },
+      "link-dark": {
+        "role": "primary",
+        "displayName": "Link Rose (dark)",
+        "canonical": "oklch(76.0% 0.087 8.4)",
+        "tonalRamp": [
+          "#1b0207",
+          "#43131f",
+          "#6b2e3c",
+          "#90505c",
+          "#b7727f",
+          "#d79ba5",
+          "#edc5cb",
+          "#faeaec"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Note Paper",
+        "canonical": "oklch(95.2% 0.015 90.2)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#29261f",
+          "#48453c",
+          "#69665c",
+          "#8d897f",
+          "#b1aea5",
+          "#d3d1cb",
+          "#efeeec"
+        ]
+      },
+      "paper-dark": {
+        "role": "neutral",
+        "displayName": "Night Ink Paper",
+        "canonical": "oklch(20.7% 0.006 236.9)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#242729",
+          "#424648",
+          "#636769",
+          "#868a8c",
+          "#abaeb1",
+          "#cfd1d3",
+          "#eeeeef"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Ink",
+        "canonical": "oklch(24.9% 0.009 173.4)",
+        "tonalRamp": [
+          "#090c0b",
+          "#232826",
+          "#404744",
+          "#616865",
+          "#848b88",
+          "#a9b0ad",
+          "#ced2d1",
+          "#edefee"
+        ]
+      },
+      "ink-dark": {
+        "role": "neutral",
+        "displayName": "Ink (dark)",
+        "canonical": "oklch(92.5% 0.022 89.8)",
+        "tonalRamp": [
+          "#0d0b06",
+          "#2a261c",
+          "#4a4538",
+          "#6b6658",
+          "#8e897a",
+          "#b2aea1",
+          "#d4d1c8",
+          "#f0eeeb"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Faded Ink",
+        "canonical": "oklch(46.8% 0.024 91.8)",
+        "tonalRamp": [
+          "#0d0b05",
+          "#2a261b",
+          "#4a4536",
+          "#6b6657",
+          "#8e8979",
+          "#b2aea0",
+          "#d4d1c8",
+          "#f0eeeb"
+        ]
+      },
+      "muted-dark": {
+        "role": "neutral",
+        "displayName": "Faded Ink (dark)",
+        "canonical": "oklch(71.2% 0.028 92.5)",
+        "tonalRamp": [
+          "#0d0b05",
+          "#2a2619",
+          "#4a4534",
+          "#6c6654",
+          "#8f8977",
+          "#b3ae9e",
+          "#d4d1c6",
+          "#f0eeea"
+        ]
+      },
+      "rule": {
+        "role": "neutral",
+        "displayName": "Hairline",
+        "canonical": "oklch(84.9% 0.033 89.2)",
+        "tonalRamp": [
+          "#0e0b04",
+          "#2c2616",
+          "#4c4431",
+          "#6e6551",
+          "#918973",
+          "#b5ad9b",
+          "#d5d1c5",
+          "#f0eee9"
+        ]
+      },
+      "rule-dark": {
+        "role": "neutral",
+        "displayName": "Hairline (dark)",
+        "canonical": "oklch(32.9% 0.011 236.9)",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272b",
+          "#40464a",
+          "#60676c",
+          "#838a8f",
+          "#a9afb3",
+          "#ced2d4",
+          "#edeff0"
+        ]
+      },
+      "bar": {
+        "role": "neutral",
+        "displayName": "Bar Ink",
+        "canonical": "oklch(24.9% 0.009 173.4)",
+        "tonalRamp": [
+          "#090c0b",
+          "#232826",
+          "#404744",
+          "#616865",
+          "#848b88",
+          "#a9b0ad",
+          "#ced2d1",
+          "#edefee"
+        ]
+      },
+      "bar-dark": {
+        "role": "neutral",
+        "displayName": "Bar Ink (dark)",
+        "canonical": "oklch(16.2% 0.004 229.1)",
+        "tonalRamp": [
+          "#0a0b0c",
+          "#252728",
+          "#434547",
+          "#646668",
+          "#878a8b",
+          "#acaeaf",
+          "#d0d1d2",
+          "#eeeeef"
+        ]
+      },
+      "on-bar": {
+        "role": "neutral",
+        "displayName": "On Bar",
+        "canonical": "oklch(95.2% 0.015 90.2)",
+        "tonalRamp": [
+          "#0c0b07",
+          "#29261f",
+          "#48453c",
+          "#69665c",
+          "#8d897f",
+          "#b1aea5",
+          "#d3d1cb",
+          "#efeeec"
+        ]
+      },
+      "on-bar-muted": {
+        "role": "neutral",
+        "displayName": "On Bar Muted",
+        "canonical": "oklch(71.8% 0.026 94.2)",
+        "tonalRamp": [
+          "#0d0b05",
+          "#2a261a",
+          "#494535",
+          "#6b6655",
+          "#8e8978",
+          "#b2ae9f",
+          "#d4d1c7",
+          "#efeeea"
+        ]
+      },
+      "bar-rule-dark": {
+        "role": "neutral",
+        "displayName": "Bar Hairline (dark)",
+        "canonical": "oklch(31.3% 0.011 237.0)",
+        "tonalRamp": [
+          "#090c0d",
+          "#22272b",
+          "#40464a",
+          "#60676c",
+          "#838a8f",
+          "#a9afb3",
+          "#ced2d4",
+          "#edeff0"
+        ]
+      },
+      "neg": {
+        "role": "signal",
+        "displayName": "Loss Red",
+        "canonical": "oklch(48.1% 0.167 28.4)",
+        "tonalRamp": [
+          "#270000",
+          "#5a0000",
+          "#890000",
+          "#b23128",
+          "#dc584b",
+          "#f9897b",
+          "#ffbbb0",
+          "#ffe6e1"
+        ]
+      },
+      "neg-dark": {
+        "role": "signal",
+        "displayName": "Loss Red (dark)",
+        "canonical": "oklch(74.0% 0.126 26.5)",
+        "tonalRamp": [
+          "#210000",
+          "#4f0004",
+          "#7b1f1d",
+          "#a2443e",
+          "#ca685f",
+          "#e9948b",
+          "#fac1ba",
+          "#ffe8e5"
+        ]
+      },
+      "pos": {
+        "role": "signal",
+        "displayName": "Gain Green",
+        "canonical": "oklch(47.3% 0.088 154.8)",
+        "tonalRamp": [
+          "#001103",
+          "#003114",
+          "#10522f",
+          "#37754f",
+          "#5b9971",
+          "#89bc9a",
+          "#badbc4",
+          "#e5f2e9"
+        ]
+      },
+      "pos-dark": {
+        "role": "signal",
+        "displayName": "Gain Green (dark)",
+        "canonical": "oklch(77.8% 0.094 155.6)",
+        "tonalRamp": [
+          "#001103",
+          "#003114",
+          "#02532e",
+          "#31764e",
+          "#569a70",
+          "#86bd99",
+          "#b8dbc3",
+          "#e5f3e9"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Band Title",
+        "purpose": "Screen name or month on the band only."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "Section headings and fieldset legends on paper."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Prose; ledes cap at 60ch."
+      },
+      "row": {
+        "displayName": "Row",
+        "purpose": "Ruled-row text."
+      },
+      "label": {
+        "displayName": "Field Label",
+        "purpose": "Tracked uppercase caps above form fields only."
+      },
+      "tab-label": {
+        "displayName": "Tab Label",
+        "purpose": "Tab bar captions; 800 when active."
+      }
+    },
+    "shadows": [
+      {
+        "name": "float",
+        "value": "0 6px 18px rgb(0 0 0 / 0.28)",
+        "purpose": "The + button only."
+      },
+      {
+        "name": "note-frame",
+        "value": "inset 0 -5px 0 var(--note), inset 0 -6px 0 rgb(246 241 228 / 0.4)",
+        "purpose": "The band's fine frame line inside its lower edge."
+      },
+      {
+        "name": "input-focus",
+        "value": "0 1px 0 var(--link)",
+        "purpose": "Thickens a focused input rule to 2px."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-state",
+        "value": "150ms ease-out",
+        "purpose": "Colour and background changes on buttons, tabs and inputs."
+      },
+      {
+        "name": "press",
+        "value": "transform: scale(0.94), 150ms ease-out",
+        "purpose": "+ button press."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "measure",
+        "value": "36rem",
+        "purpose": "Single centred column; band and bar contents align to it."
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Banknote Band",
+      "kind": "custom",
+      "refersTo": "band",
+      "description": "The maroon guilloché header every screen opens on: title at left, key figure at bottom right.",
+      "html": "<header class=\"ds-band\"><svg class=\"ds-band-print\" viewBox=\"0 0 640 170\" preserveAspectRatio=\"xMaxYMid slice\" aria-hidden=\"true\"><path class=\"ds-band-waves\" d=\"M0 18 C 60 4, 120 32, 180 18 S 300 4, 360 18 S 480 32, 540 18 S 620 4, 640 18 M0 33 C 60 19, 120 47, 180 33 S 300 19, 360 33 S 480 47, 540 33 S 620 19, 640 33 M0 48 C 60 34, 120 62, 180 48 S 300 34, 360 48 S 480 62, 540 48 S 620 34, 640 48 M0 63 C 60 49, 120 77, 180 63 S 300 49, 360 63 S 480 77, 540 63 S 620 49, 640 63\"/><circle class=\"ds-band-rosette\" cx=\"540\" cy=\"96\" r=\"104\"/><circle class=\"ds-band-rosette\" cx=\"540\" cy=\"96\" r=\"88\"/><circle class=\"ds-band-rosette\" cx=\"540\" cy=\"96\" r=\"64\"/></svg><div class=\"ds-band-inner\"><h1>December 2026</h1><div class=\"ds-band-value\">Rp 4.250.000</div></div></header>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-band{position:relative;overflow:hidden;background:var(--note);color:var(--on-note);box-shadow:inset 0 -5px 0 var(--note),inset 0 -6px 0 rgb(246 241 228 / 0.4);}.ds-band-print{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke-width:0.6;}.ds-band-waves{stroke:rgb(246 241 228 / 0.2);}.ds-band-rosette{stroke:rgb(246 241 228 / 0.24);}.ds-band-inner{position:relative;min-height:9rem;padding:1.25rem 1.25rem 1rem;display:grid;align-content:end;gap:0.75rem;}.ds-band h1{margin:0;font-size:2rem;font-weight:800;line-height:1.1;letter-spacing:-0.015em;}.ds-band-value{justify-self:end;font-size:2.25rem;font-weight:900;line-height:1;}"
+    },
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Press-maroon action button, e.g. save and test the connection.",
+      "html": "<button class=\"ds-btn-primary\">Save and test</button>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-btn-primary{min-height:3.25rem;padding:0 1.5rem;border:0;border-radius:0.25rem;background:var(--press);color:var(--on-press);font:800 1rem/1 inherit;font-family:inherit;letter-spacing:0.01em;cursor:pointer;transition:background-color 150ms ease-out;}.ds-btn-primary:hover{background:var(--press-hover);}.ds-btn-primary:focus-visible{outline:2px solid var(--link);outline-offset:2px;}.ds-btn-primary:disabled{opacity:0.7;cursor:progress;}"
+    },
+    {
+      "name": "Text Button",
+      "kind": "button",
+      "refersTo": "button-text",
+      "description": "Underlined quiet action; the danger variant uses loss red.",
+      "html": "<button class=\"ds-btn-text\">Disconnect</button> <button class=\"ds-btn-text ds-danger\">Disconnect</button>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-btn-text{min-height:2.75rem;padding:0;border:0;background:none;color:var(--ink);font:600 1rem inherit;font-family:inherit;text-decoration:underline;text-underline-offset:0.2em;cursor:pointer;}.ds-btn-text:focus-visible{outline:2px solid var(--link);outline-offset:2px;}.ds-danger{color:var(--neg);}"
+    },
+    {
+      "name": "Add Button",
+      "kind": "button",
+      "refersTo": "fab",
+      "description": "The round maroon + floating above the tab bar; the one way to record.",
+      "html": "<a class=\"ds-fab\" href=\"#\" aria-label=\"Add\"><svg viewBox=\"0 0 24 24\" width=\"28\" height=\"28\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 4.5v15M4.5 12h15\"/></svg></a>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-fab{width:3.75rem;height:3.75rem;display:grid;place-items:center;border-radius:50%;background:var(--press);color:var(--on-press);box-shadow:0 6px 18px rgb(0 0 0 / 0.28);transition:transform 150ms ease-out,background-color 150ms ease-out;}.ds-fab:hover{background:var(--press-hover);}.ds-fab:active{transform:scale(0.94);}.ds-fab:focus-visible{outline:2px solid var(--link);outline-offset:2px;}"
+    },
+    {
+      "name": "Ruled Input",
+      "kind": "input",
+      "refersTo": "input-ruled",
+      "description": "A ruled writing line with a tracked-caps label; focus thickens the rule in link maroon.",
+      "html": "<div class=\"ds-field\"><label class=\"ds-label\" for=\"ds-url\">Web app URL</label><input class=\"ds-input\" id=\"ds-url\" type=\"url\" placeholder=\"https://\"><small class=\"ds-hint\">From the Apps Script deployment.</small></div>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-field{display:grid;gap:0.375rem;}.ds-label{font-size:0.8125rem;font-weight:800;letter-spacing:0.1em;text-transform:uppercase;color:var(--ink);}.ds-input{width:100%;min-height:3.25rem;padding:0 0.125rem;border:0;border-bottom:1px solid var(--rule-strong);border-radius:0;background:transparent;color:var(--ink);font:inherit;transition:box-shadow 150ms ease-out;}.ds-input:focus-visible{outline:none;border-bottom-color:var(--link);box-shadow:0 1px 0 var(--link);}.ds-hint{font-size:0.8125rem;color:var(--muted);}"
+    },
+    {
+      "name": "Ruled Rows",
+      "kind": "custom",
+      "refersTo": "row",
+      "description": "Lists as rules on paper: 2px ink top rule, hairline per row, chevron right.",
+      "html": "<nav class=\"ds-rows\"><a href=\"#\">History<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 6l6 6-6 6\"/></svg></a><a href=\"#\">Loans<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 6l6 6-6 6\"/></svg></a><a href=\"#\">Settings<svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9.5 6l6 6-6 6\"/></svg></a></nav>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-rows{display:grid;border-top:2px solid var(--rule-strong);background:var(--paper);}.ds-rows a{display:flex;align-items:center;justify-content:space-between;min-height:3.5rem;border-bottom:1px solid var(--rule);color:var(--ink);font-weight:600;text-decoration:none;}.ds-rows a svg{color:var(--muted);}.ds-rows a:hover svg{color:var(--ink);}.ds-rows a:focus-visible{outline:2px solid var(--link);outline-offset:2px;}"
+    },
+    {
+      "name": "Segmented Control",
+      "kind": "chip",
+      "refersTo": "segmented",
+      "description": "Native radios drawn as one ruled strip; the selected segment inverts to ink.",
+      "html": "<fieldset class=\"ds-seg\"><legend>Appearance</legend><div class=\"ds-seg-options\"><label><input type=\"radio\" name=\"ds-t\" checked><span>System</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Light</span></label><label><input type=\"radio\" name=\"ds-t\"><span>Dark</span></label></div></fieldset>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-seg{border:0;margin:0;padding:0;color:var(--ink);}.ds-seg legend{font-size:1.125rem;font-weight:800;margin-bottom:0.75rem;padding:0;}.ds-seg-options{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--rule-strong);border-radius:0.25rem;overflow:hidden;}.ds-seg label{position:relative;display:grid;place-items:center;min-height:3rem;font-size:0.9375rem;font-weight:600;cursor:pointer;}.ds-seg label+label{border-left:1px solid var(--rule-strong);}.ds-seg input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;}.ds-seg label:has(input:checked){background:var(--ink);color:var(--paper);font-weight:800;}.ds-seg label:has(input:focus-visible){outline:2px solid var(--link);outline-offset:-4px;}"
+    },
+    {
+      "name": "Tab Bar",
+      "kind": "nav",
+      "refersTo": "tab-bar",
+      "description": "Ink bar of five drawn-icon tabs; the active tab is paper-white with a maroon top mark.",
+      "html": "<nav class=\"ds-tabs\"><a class=\"ds-active\" aria-current=\"page\" href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 10.5 12 3.5l8.5 7V20.5h-5.5v-6h-6v6H3.5z\"/></svg><span>Home</span></a><a href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 6.5h16M4 12h16M4 17.5h10\"/></svg><span>Transactions</span></a><a href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 20V12M10.5 20V5M16 20v-9M3 20.5h18\"/></svg><span>Budget</span></a><a href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3.5 16.5l5.5-5.5 4 4 7.5-7.5M15 7.5h5.5V13\"/></svg><span>Portfolio</span></a><a href=\"#\"><svg viewBox=\"0 0 24 24\" width=\"24\" height=\"24\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4.5 4.5h5.5V10H4.5zM14 4.5h5.5V10H14zM4.5 14h5.5v5.5H4.5zM14 14h5.5v5.5H14z\"/></svg><span>More</span></a></nav>",
+      "css": ":host{--paper:#f3efe4;--ink:#1d2321;--muted:#5f5a4b;--rule:#d6cdb6;--rule-strong:#1d2321;--note:#7b2d3b;--on-note:#f6f1e4;--note-mark:#c45a6c;--press:#7b2d3b;--press-hover:#682532;--on-press:#fbf6ea;--link:#7b2d3b;--bar:#1d2321;--on-bar:#f3efe4;--on-bar-muted:#a9a492;--neg:#a8261f;--pos:#2c6a45;font-family:'Libre Franklin',system-ui,sans-serif;font-variant-numeric:tabular-nums;}.ds-tabs{height:4rem;display:grid;grid-template-columns:repeat(5,1fr);background:var(--bar);}.ds-tabs a{position:relative;display:grid;justify-items:center;align-content:center;gap:0.2rem;color:var(--on-bar-muted);font-size:0.6875rem;font-weight:600;letter-spacing:0.01em;text-decoration:none;transition:color 150ms ease-out;}.ds-tabs a:hover{color:var(--on-bar);}.ds-tabs a.ds-active{color:var(--on-bar);font-weight:800;}.ds-tabs a.ds-active::before{content:'';position:absolute;top:0;width:2rem;height:3px;background:var(--note-mark);}.ds-tabs a:focus-visible{outline:2px solid var(--link);outline-offset:-4px;}"
+    }
+  ],
+  "narrative": {
+    "northStar": "Uang Kertas",
+    "overview": "The app reads like the money it records. Every screen opens on a banknote band: a deep Rp100.000 maroon field printed with fine guilloché line rosettes and interfering wave lines, computed in SVG. The screen's title sits on the band; the figure that matters to that screen sits at the band's bottom right, set like a note's printed value. Below the band is note paper, warm in light and night ink in dark, carrying hairline-ruled content. An ink-black tab bar closes the bottom of the screen, with a maroon round + floating above its right end.\n\nThe system is flat, printed and ruled. Depth comes from the band's ground and the bar's ink, not from shadows or stacked surfaces. Lists are rules on paper, forms are ruled writing lines, and everything sits in a single 36rem column, phone-first. One typeface, Libre Franklin, does all the work: heavy weights for figures and titles, tabular numerals everywhere, small tracked caps for field labels.\n\nThe confirmed rejection is the fintech default: white cards, rounded tiles and a gradient balance hero.",
+    "keyCharacteristics": [
+      "Every screen opens on the maroon guilloché band, edge to edge.",
+      "Ruled rows on paper; no cards, no tiles, no panels.",
+      "One family (Libre Franklin), tabular numerals on every figure.",
+      "Maroon is the only brand saturation; red and green mean P/L and nothing else.",
+      "Light and dark are both first-class; System, Light and Dark are user-selectable."
+    ],
+    "rules": [
+      {
+        "name": "The One Saturation Rule",
+        "body": "Maroon is the only saturated brand colour. The only other saturated colours allowed are `neg`, `pos`, and wallet colours.",
+        "section": "colors"
+      },
+      {
+        "name": "The Sheet's Colours Rule",
+        "body": "Wallet colours come from the workbook's master tab, never from this palette, and a wallet carries the same colour on every screen. Gains and losses use `neg` and `pos` only; never tint them with maroon, and never use red or green to decorate.",
+        "section": "colors"
+      },
+      {
+        "name": "The Tabular Rule",
+        "body": "`font-variant-numeric: tabular-nums` is set on the body and inherited everywhere. Figures always align in columns.",
+        "section": "typography"
+      },
+      {
+        "name": "The Note Value Rule",
+        "body": "The band's value slot (bottom right) takes the screen's one key figure, set at note-value scale: Libre Franklin 800–900, tabular numerals, sized above the band title. Shell screens leave the slot empty and it collapses; Milestone 3 screens (Home, Transactions) fill it first. Its exact size is set by the first screen that uses it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Rupiah Rule",
+        "body": "Money is always written `Rp 1.234.567`: \"Rp\", a space, dot thousands separators, no decimals. This applies in inputs, rows, sums and the band value. The figure is the sheet's own; never round it differently or recompute it.",
+        "section": "typography"
+      },
+      {
+        "name": "The Only Float Rule",
+        "body": "The + button is the only element with a drop shadow. Nothing else lifts off the paper.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do open every screen with the band, titled with the screen name or the month.",
+      "Do put the screen's key figure in the band's value slot at note-value scale (800–900, tabular).",
+      "Do write rupiah as `Rp 1.234.567` everywhere, exactly as the sheet computes it.",
+      "Do build lists as ruled rows (2px ink top rule, 1px hairlines, rows of at least 3.5rem) and close money lists on their sum.",
+      "Do colour wallets with their colour from the sheet, the same on every screen.",
+      "Do use `neg` and `pos` for losses and gains only.",
+      "Do draw new icons as a single path on the 24px grid with a 1.75 round stroke.",
+      "Do define every new colour as a `light-dark()` pair, and check it in both schemes."
+    ],
+    "donts": [
+      "Don't use cards, tiles, panels or rounded boxes for content. The only rounded elements are the + button (circle), the primary button and the segmented frame (0.25rem).",
+      "Don't build a gradient balance hero or a white-card dashboard.",
+      "Don't add a second typeface, or show numerals without tabular figures.",
+      "Don't add drop shadows beyond the + button.",
+      "Don't give inputs a box or fill; they are ruled lines.",
+      "Don't introduce a saturated colour besides maroon, wallet colours, `neg` and `pos`.",
+      "Don't use icon fonts or glyph characters as icons."
+    ]
+  }
+}
