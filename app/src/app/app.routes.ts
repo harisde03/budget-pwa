@@ -1,10 +1,10 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
+import { Activity } from './activity';
 import { Api } from './api';
 import { EntryForm } from './entry-form';
 import { Home } from './home';
 import { More, Setup, Soon } from './pages';
-import { Transactions } from './transactions';
 import { S } from './strings';
 
 const connected = () => !!inject(Api).connection() || inject(Router).parseUrl('/setup');
@@ -16,15 +16,18 @@ export const routes: Routes = [
     canActivateChild: [connected],
     children: [
       { path: '', component: Home },
-      { path: 'transactions', component: Transactions },
-      { path: 'transactions/:block/:id', component: EntryForm },
-      { path: 'budget', component: Soon, data: { title: S.tabs.budget, month: true } },
-      { path: 'portfolio', component: Soon, data: { title: S.tabs.portfolio } },
+      { path: 'activity', component: Activity },
       { path: 'add', component: EntryForm },
+      { path: 'edit/:block/:id', component: EntryForm },
+      { path: 'budget', component: Soon, data: { title: S.tabs.budget } },
       { path: 'more', component: More },
+      { path: 'more/portfolio', component: Soon, data: { title: S.more.portfolio } },
       { path: 'more/history', component: Soon, data: { title: S.more.history } },
       { path: 'more/loans', component: Soon, data: { title: S.more.loans } },
       { path: 'more/settings', component: Soon, data: { title: S.more.settings } },
+      // Milestone 3's links and installs open on the old names.
+      { path: 'transactions', redirectTo: 'activity' },
+      { path: 'portfolio', redirectTo: 'more/portfolio' },
     ],
   },
   { path: '**', redirectTo: '' },

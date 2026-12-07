@@ -153,9 +153,57 @@ export function list(params: Record<string, unknown>) {
   };
 }
 
-/** <block>.create: rule 9 idempotency by clientId, rules 3/4/7 for the write. */
+export const FEE_ITEM = 'Biaya Transfer';
+
+/** Pure: transfer.create's optional fee → the Biaya Transfer expense params, or null for no fee. */
+export function feeEntry(p: Record<string, unknown>) {
+  const fee = p['fee'];
+  if (fee === undefined || fee === null || fee === 0) return null;
+  if (typeof fee !== 'number' || !Number.isFinite(fee) || fee < 0)
+    throw new AppError('VALIDATION', 'Check the highlighted fields', { fee: 'A fee is positive, or 0 for none' });
+  const desc = typeof p['description'] === 'string' ? p['description'].trim() : '';
+  return { date: p['date'], amount: fee, item: FEE_ITEM, wallet: p['from'], description: `Adm: ${desc}`.trim() };
+}
+
+type Valid = ReturnType<typeof validateEntry>;
+
+/** Rules 3, 4 and 7: write one row into the block's first empty row and keep it sorted. Caller holds the lock. */
+function writeRow(block: Block, v: Valid, props: GoogleAppsScript.Properties.Properties) {
+  const loc = locate(block);
+  const rows = blockRows(loc);
+  // Rule 7: keep 200 spare rows ahead of the data.
+  const lastData = rows.filter((x) => x.r[1] !== '').pop()?.row ?? loc.firstRow - 1;
+  if (loc.sheet.getMaxRows() - lastData < 50) loc.sheet.insertRowsAfter(loc.sheet.getMaxRows(), 200);
+  // Rule 4: first empty row of this block, found by its Date column.
+  const target = rows.find((x) => x.r[1] === '')?.row ?? loc.sheet.getLastRow() + 1;
+  // Rule 3: next number from the counter, never below the column's max + 1.
+  const key = `next:${COUNTERS[block]}`;
+  const id = nextId(props.getProperty(key), rows.map((x) => x.r[0]));
+  props.setProperty(key, String(id + 1));
+  // Rule 11: typed values, never strings for numbers and dates.
+  loc.sheet.getRange(target, loc.col, 1, WIDTH).setValues([[id, asDate(v.ymd), v.amount, v.description, v.a, v.b]]);
+  loc.sheet.getRange(target, loc.col).setNumberFormat('0');
+  // Appending on or after the last date keeps the block in order; only an earlier date needs the sort.
+  const lastDate = rows.filter((x) => x.r[1] instanceof Date).pop()?.r[1] as Date | undefined;
+  if (target < lastData || (lastDate && asDate(v.ymd).getTime() < lastDate.getTime())) sortBlock(loc);
+  return id;
+}
+
+const txRef = (block: string, id: number) => ({ tab: 'Transactions' as const, block, id });
+
+/** <block>.create: rule 9 idempotency by clientId. A transfer with a fee also writes its Biaya Transfer expense, in the same lock. */
 export function create(block: Block, params: Record<string, unknown>, clientId: unknown) {
   const v = validateEntry(block, params, lists(block));
+  const feeParams = block === 'transfer' ? feeEntry(params) : null;
+  let fee: Valid | null = null;
+  if (feeParams) {
+    try {
+      fee = validateEntry('expense', feeParams, lists('expense'));
+    } catch (e) {
+      if (e instanceof AppError && e.fields?.['item']) throw new AppError('VALIDATION', `Add the expense item ${FEE_ITEM} to the Budget tab first`, { fee: 'item' });
+      throw e;
+    }
+  }
   if (clientId !== undefined && (typeof clientId !== 'string' || !/^[\w-]{8,64}$/.test(clientId)))
     throw new AppError('VALIDATION', 'clientId must be a UUID', { clientId: 'format' });
   const props = PropertiesService.getScriptProperties();
@@ -163,30 +211,24 @@ export function create(block: Block, params: Record<string, unknown>, clientId: 
     if (clientId) {
       const seen = props.getProperty(`cid:${clientId}`);
       if (seen) {
-        const [b, id] = seen.split(':');
-        return { ref: { tab: 'Transactions', block: b, id: Number(id) }, summary: summaryAfterWrite(monthOf(v.date)), duplicate: true };
+        const [b, id, , feeId] = seen.split(':');
+        return {
+          ref: txRef(b, Number(id)),
+          ...(feeId ? { feeRef: txRef('expense', Number(feeId)) } : {}),
+          summary: summaryAfterWrite(monthOf(v.date)),
+          duplicate: true,
+        };
       }
     }
-    const loc = locate(block);
-    const rows = blockRows(loc);
-    // Rule 7: keep 200 spare rows ahead of the data.
-    const lastData = rows.filter((x) => x.r[1] !== '').pop()?.row ?? loc.firstRow - 1;
-    if (loc.sheet.getMaxRows() - lastData < 50) loc.sheet.insertRowsAfter(loc.sheet.getMaxRows(), 200);
-    // Rule 4: first empty row of this block, found by its Date column.
-    const target = rows.find((x) => x.r[1] === '')?.row ?? loc.sheet.getLastRow() + 1;
-    // Rule 3: next number from the counter, never below the column's max + 1.
-    const key = `next:${COUNTERS[block]}`;
-    const id = nextId(props.getProperty(key), rows.map((x) => x.r[0]));
-    props.setProperty(key, String(id + 1));
-    // Rule 11: typed values, never strings for numbers and dates.
-    loc.sheet.getRange(target, loc.col, 1, WIDTH).setValues([[id, asDate(v.ymd), v.amount, v.description, v.a, v.b]]);
-    loc.sheet.getRange(target, loc.col).setNumberFormat('0');
-    // Appending on or after the last date keeps the block in order; only an earlier date needs the sort.
-    const lastDate = rows.filter((x) => x.r[1] instanceof Date).pop()?.r[1] as Date | undefined;
-    if (target < lastData || (lastDate && asDate(v.ymd).getTime() < lastDate.getTime())) sortBlock(loc);
-    if (clientId) props.setProperty(`cid:${clientId}`, `${block}:${id}:${Date.now()}`);
+    const id = writeRow(block, v, props);
+    const feeId = fee ? writeRow('expense', fee, props) : null;
+    if (clientId) props.setProperty(`cid:${clientId}`, `${block}:${id}:${Date.now()}${feeId ? `:${feeId}` : ''}`);
     bustCache();
-    return { ref: { tab: 'Transactions', block, id }, summary: summaryAfterWrite(monthOf(v.date)) };
+    return {
+      ref: txRef(block, id),
+      ...(feeId ? { feeRef: txRef('expense', feeId) } : {}),
+      summary: summaryAfterWrite(monthOf(v.date)),
+    };
   });
 }
 

@@ -1,4 +1,4 @@
-import { AppError, cached, locate, parseMonth, readRows, untilBlank, withLock } from './sheet';
+import { AppError, cached, Loc, locate, parseMonth, readRows, untilBlank, withLock } from './sheet';
 import { readSummary } from './summary';
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
@@ -13,9 +13,11 @@ export function toMonth(v: unknown): string | null {
 
 const unique = (vals: unknown[]) => [...new Set(vals.filter((v) => v !== '').map(String))];
 
-/** Budget item rows: name and category both set (skips blanks and the "Income" section label). */
-const items = (rows: unknown[][]) =>
-  rows.filter(([name, cat]) => name !== '' && cat !== '').map(([name, category]) => ({ name: String(name), category: String(category) }));
+/** Budget item rows [emoji, name, category]: name and category both set (skips blanks and the "Income" section label). */
+export const items = (rows: unknown[][]) =>
+  rows
+    .filter(([, name, cat]) => name !== '' && cat !== '')
+    .map(([emoji, name, category]) => ({ name: String(name), category: String(category), emoji: String(emoji).trim() || null }));
 
 export const walletList = () =>
   untilBlank(readRows(locate('wallets'))).map(([name, group, color, opening, broker]) => ({
@@ -27,8 +29,10 @@ export const walletList = () =>
   }));
 
 export function budgetItems(kind: 'expense' | 'income') {
-  const exp = locate('budgetExpense');
-  const inc = locate('budgetIncome');
+  // The Emoji column sits just left of Item (header "😀"), so read one column wider to the left.
+  const withEmoji = (l: Loc): Loc => ({ ...l, col: l.col - 1, width: l.width + 1 });
+  const exp = withEmoji(locate('budgetExpense'));
+  const inc = withEmoji(locate('budgetIncome'));
   return kind === 'expense' ? items(readRows(exp).slice(0, inc.headerRow - exp.firstRow)) : items(readRows(inc));
 }
 

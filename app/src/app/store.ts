@@ -5,8 +5,10 @@ import { S } from './strings';
 
 export type Kind = 'expense' | 'income' | 'transfer';
 export type Wallet = { name: string; group: string; color: string; opening: number; broker: boolean };
-export type Item = { name: string; category: string };
+/** emoji comes from the Budget tab's Emoji column; null shows a plain dot. */
+export type Item = { name: string; category: string; emoji: string | null };
 export type Boot = { wallets: Wallet[]; expenseItems: Item[]; incomeItems: Item[]; months: [string, string] };
+export type ItemFigures = { name: string; category: string; planned: number | null; actual: number | null; diff: number | null };
 export type Summary = {
   month: string;
   startBalance: number | null;
@@ -16,9 +18,12 @@ export type Summary = {
   portfolioGainToday: number | null;
   wallets: { name: string; balance: number | null; share: number | null }[];
   totals: Record<'direct' | 'indirect' | 'portfolio' | 'lentThisMonth' | 'repaidThisMonth' | 'float' | 'full' | 'asset', number | null>;
+  categories?: { name: string; planned: number | null; actual: number | null; pctUsed: number | null }[];
+  expenseItems?: ItemFigures[];
+  incomeItems?: ItemFigures[];
 };
-/** What a person fills in. Expense/income use item + wallet, transfers use from + to. */
-export type Draft = { date: string; amount: number; description: string; item?: string; wallet?: string; from?: string; to?: string };
+/** What a person fills in. Expense/income use item + wallet, transfers use from + to (and an optional fee on create). */
+export type Draft = { date: string; amount: number; description: string; item?: string; wallet?: string; from?: string; to?: string; fee?: number };
 export type Ref = { tab: 'Transactions'; block: Kind; id: number };
 export type Entry = Draft & { ref: Ref; kind: Kind };
 /** A save on its way to the sheet. Milestone 4 turns this into the offline queue. */
@@ -27,6 +32,9 @@ type Stamped<T> = { data: T; at: number };
 
 export const SELISIH = 'Selisih saldo';
 const FRESH_MS = 60_000;
+/** Delete waits this long on the phone so Undo can cancel it before anything is sent. */
+export const UNDO_MS = 4_000;
+const refKey = (r: Ref) => `${r.block}:${r.id}`;
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -60,6 +68,12 @@ export class Store {
   /** In-flight reads, by key ("summary:2026-12", "list:2026-12", "boot"), and the last error per key. */
   readonly busy = signal<Record<string, boolean>>({});
   readonly errors = signal<Record<string, string>>({});
+  /** Home's eye button. */
+  readonly hideAmounts = signal<boolean>(read('budget.hide', false));
+  /** Set by the first connection, cleared by the first save: Home shows "You're all set" meanwhile. */
+  readonly welcome = signal<boolean>(read('budget.welcome', false));
+  /** Entries deleted on the phone and waiting out their Undo window; hidden from every list. */
+  readonly held = signal<Set<string>>(new Set());
   private readonly recent = signal<Record<string, string[]>>(read('budget.recent', {}));
 
   constructor() {
@@ -67,6 +81,8 @@ export class Store {
     effect(() => write('budget.summaries', this.summaries()));
     effect(() => write('budget.lists', this.lists()));
     effect(() => write('budget.recent', this.recent()));
+    effect(() => write('budget.hide', this.hideAmounts()));
+    effect(() => write('budget.welcome', this.welcome()));
   }
 
   // ---- reads ---------------------------------------------------------------
@@ -125,6 +141,15 @@ export class Store {
     return undefined;
   }
 
+  /** The newest transfers across every loaded month, for "Repeat a recent transfer". */
+  recentTransfers(n: number): Entry[] {
+    return Object.values(this.lists())
+      .flatMap((l) => l.data)
+      .filter((e) => e.kind === 'transfer')
+      .sort((a, b) => (a.date === b.date ? b.ref.id - a.ref.id : a.date < b.date ? 1 : -1))
+      .slice(0, n);
+  }
+
   // ---- writes --------------------------------------------------------------
 
   /** Optimistic: the entry shows at once as "syncing", then confirms or stays as "failed" with Retry. */
@@ -132,6 +157,7 @@ export class Store {
     const p: Pending = { clientId: crypto.randomUUID(), kind, draft, state: 'syncing' };
     this.outbox.update((o) => [p, ...o]);
     this.remember(kind, draft);
+    this.welcome.set(false);
     return this.send(p);
   }
 
@@ -139,6 +165,10 @@ export class Store {
     const p = this.outbox().find((x) => x.clientId === clientId);
     if (p) return this.send(p); // same clientId: the server never applies it twice
     return Promise.resolve();
+  }
+
+  retryFailed() {
+    return Promise.all(this.outbox().filter((p) => p.state === 'failed').map((p) => this.send(p)));
   }
 
   discard(clientId: string) {
@@ -161,25 +191,75 @@ export class Store {
     this.outbox.update((o) => o.map((x) => (x.clientId === clientId ? { ...x, ...patch } : x)));
   }
 
-  /** Edits need a connection: the server checks the row still matches what was loaded (CONFLICT otherwise). */
-  async update(entry: Entry, after: Draft) {
-    const r = await this.api.call<{ summary: Summary | null; movedFrom?: string }>(`${entry.kind}.update`, {
-      ref: entry.ref,
-      before: before(entry),
-      after,
-    });
-    this.putSummary(r.summary);
-    this.remember(entry.kind, after);
-    await Promise.all([...new Set([entry.date.slice(0, 7), after.date.slice(0, 7)])].map((m) => this.loadList(m)));
-    if (r.movedFrom) await this.loadSummary(r.movedFrom);
+  /**
+   * Edits need a connection: the server checks the row still matches what was loaded (CONFLICT otherwise).
+   * A new type moves the row to the other block: add there first, then delete here, so a failure never loses it.
+   */
+  async update(entry: Entry, kind: Kind, after: Draft) {
+    const months = new Set([entry.date.slice(0, 7), after.date.slice(0, 7)]);
+    try {
+      if (kind === entry.kind) {
+        const r = await this.api.call<{ summary: Summary | null; movedFrom?: string }>(`${kind}.update`, {
+          ref: entry.ref,
+          before: before(entry),
+          after,
+        });
+        this.putSummary(r.summary);
+      } else {
+        const created = await this.api.call<{ summary: Summary | null }>(`${kind}.create`, after, { clientId: crypto.randomUUID() });
+        this.putSummary(created.summary);
+        const r = await this.api.call<{ summary: Summary | null }>(`${entry.kind}.delete`, { ref: entry.ref, before: before(entry) });
+        this.putSummary(r.summary);
+      }
+      this.remember(kind, after);
+    } finally {
+      // Success or CONFLICT alike: show the sheet's rows as they are now.
+      await Promise.all([...months].map((m) => this.loadList(m)));
+      for (const m of months) if (m !== after.date.slice(0, 7)) await this.loadSummary(m);
+    }
   }
 
-  async remove(entry: Entry) {
-    const r = await this.api.call<{ summary: Summary | null }>(`${entry.kind}.delete`, { ref: entry.ref, before: before(entry) });
-    this.putSummary(r.summary);
+  /**
+   * Delete with Undo: the row hides at once, and the call goes out only after UNDO_MS.
+   * Returns undo(); onError gets the message if the sheet refuses (the row then reappears).
+   */
+  holdDelete(entry: Entry, onError: (message: string) => void): () => void {
+    const key = refKey(entry.ref);
+    this.held.update((h) => new Set(h).add(key));
+    const release = () =>
+      this.held.update((h) => {
+        const n = new Set(h);
+        n.delete(key);
+        return n;
+      });
+    const timer = setTimeout(async () => {
+      try {
+        await this.remove(entry);
+      } catch (e) {
+        onError(e instanceof ApiError ? e.message : S.errors['generic']);
+      } finally {
+        release();
+      }
+    }, UNDO_MS);
+    return () => {
+      clearTimeout(timer);
+      release();
+    };
+  }
+
+  isHeld(e: Entry) {
+    return this.held().has(refKey(e.ref));
+  }
+
+  private async remove(entry: Entry) {
     const month = entry.date.slice(0, 7);
-    this.lists.update((l) => (l[month] ? { ...l, [month]: { ...l[month], data: l[month].data.filter((x) => x !== entry) } } : l));
-    await this.loadList(month);
+    try {
+      const r = await this.api.call<{ summary: Summary | null }>(`${entry.kind}.delete`, { ref: entry.ref, before: before(entry) });
+      this.putSummary(r.summary);
+      this.lists.update((l) => (l[month] ? { ...l, [month]: { ...l[month], data: l[month].data.filter((x) => x !== entry) } } : l));
+    } finally {
+      await this.loadList(month);
+    }
   }
 
   // ---- recent choices first ------------------------------------------------
@@ -189,9 +269,15 @@ export class Store {
       if (v) this.recent.update((r) => ({ ...r, [key]: [v, ...(r[key] ?? []).filter((x) => x !== v)].slice(0, 5) }));
     };
     push(kind, d.item);
+    push(`wallet:${kind}`, d.wallet);
     push('wallets', d.wallet);
     push('wallets', d.from);
     push('wallets', d.to);
+  }
+
+  /** The wallet last used for this kind of entry, so Add opens on it. */
+  lastWallet(kind: Kind): string | undefined {
+    return this.recent()[`wallet:${kind}`]?.[0] ?? this.recent()['wallets']?.[0];
   }
 
   /** Recently used first, then the sheet's own order; Selisih saldo always last (Known quirks). */

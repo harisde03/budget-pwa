@@ -1,4 +1,4 @@
-import { Component, input } from '@angular/core';
+import { Component } from '@angular/core';
 
 // Guilloché, the fine-line security print of a banknote: a rosette of phase-shifted
 // sine-modulated circles plus a field of interfering wave lines. Computed once.
@@ -28,25 +28,19 @@ function waves(width: number, y0: number, rows: number, gap: number) {
   return d;
 }
 
-// Centred low: clears the top edge (an installed app sits right under a flat status bar) and bleeds off the bottom.
-const ROSETTE = rosette(540, 130, 104, 15, 12, 14) + rosette(540, 130, 64, 10, 9, 10);
-const WAVES = waves(640, 18, 9, 15);
+// The rosette sits right of centre and low enough to clear an installed app's flat status bar.
+const ROSETTE = rosette(520, 120, 104, 15, 12, 14) + rosette(520, 120, 64, 10, 9, 10);
+const WAVES = waves(640, 18, 14, 15);
 
-/** The banknote band every screen opens on: title at left, the screen's figure (projected) at bottom right. */
+/** Home's banknote band: maroon ground, guilloché print, and whatever Home projects into it. */
 @Component({
   selector: 'app-band',
   template: `
-    <svg class="print" viewBox="0 0 640 170" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <svg class="print" viewBox="0 0 640 236" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
       <path class="waves" [attr.d]="waves" />
       <path class="rosette" [attr.d]="rosette" />
     </svg>
-    <div class="inner">
-      <div class="head">
-        <h1>{{ title() }}</h1>
-        <ng-content select="[bandNav]" />
-      </div>
-      <div class="value"><ng-content /></div>
-    </div>
+    <div class="inner"><ng-content /></div>
   `,
   styles: `
     :host {
@@ -56,8 +50,6 @@ const WAVES = waves(640, 18, 9, 15);
       background: var(--note);
       color: var(--on-note);
       padding-top: env(safe-area-inset-top);
-      /* A soft foot instead of a hard edge, so the page reads as one continuous sheet below the note. */
-      border-radius: 0 0 1.5rem 1.5rem;
     }
     .print {
       position: absolute;
@@ -65,49 +57,39 @@ const WAVES = waves(640, 18, 9, 15);
       width: 100%;
       height: 100%;
       fill: none;
-      stroke-width: 0.6;
+      stroke: var(--note-print);
     }
-    /* The rosette is the one ornament; the waves sit back behind it. */
     .waves {
-      stroke: light-dark(rgb(246 241 228 / 0.1), rgb(246 241 228 / 0.14));
+      stroke-width: 1;
+      stroke-opacity: 0.1;
     }
     .rosette {
-      stroke: light-dark(rgb(246 241 228 / 0.26), rgb(246 241 228 / 0.32));
+      stroke-width: 0.8;
+      stroke-opacity: 0.16;
     }
     .inner {
       position: relative;
       max-width: var(--measure);
       margin: 0 auto;
-      min-height: 7.5rem;
-      padding: 1rem 1rem 1.125rem;
-      display: grid;
-      align-content: end;
-      gap: 0.5rem;
-    }
-    .head {
+      height: 14.75rem;
+      padding: 0.5rem var(--page-x) 1.375rem;
       display: flex;
-      align-items: flex-end;
+      flex-direction: column;
       justify-content: space-between;
-      gap: 0.75rem;
     }
-    h1 {
-      margin: 0;
-      font-size: 1.5rem;
-      font-weight: 600;
-      line-height: 1.2;
-      letter-spacing: -0.01em;
-      text-wrap: balance;
-    }
-    .value {
-      justify-self: end;
-    }
-    .value:empty {
-      display: none;
+    /* The hairline the canvas draws just above the band's foot. */
+    .inner::after {
+      content: '';
+      position: absolute;
+      left: var(--page-x);
+      right: var(--page-x);
+      bottom: 0.625rem;
+      height: 1px;
+      background: rgb(243 233 220 / 0.25);
     }
   `,
 })
 export class Band {
-  readonly title = input.required<string>();
   protected readonly rosette = ROSETTE;
   protected readonly waves = WAVES;
 }

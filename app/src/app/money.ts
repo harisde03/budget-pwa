@@ -44,10 +44,39 @@ export function shiftMonth(month: string, by: number): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 }
 
-/** "2026-12-06" → "Sat 6 Dec". */
-export function dayTitle(date: string): string {
+const asDate = (date: string) => {
   const [y, m, d] = date.split('-').map(Number);
-  return new Intl.DateTimeFormat('en-GB', { weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(y, m - 1, d));
+  return new Date(y, m - 1, d);
+};
+
+/** "2026-12-06" → "Sun, 6 Dec". */
+export function dayTitle(date: string): string {
+  const t = asDate(date);
+  return `${t.toLocaleDateString('en-GB', { weekday: 'short' })}, ${t.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}`;
+}
+
+/** "2026-12-06" → "Sun, 6 Dec 2026". */
+export function fullDate(date: string): string {
+  return `${dayTitle(date)} ${date.slice(0, 4)}`;
+}
+
+/** YYYY-MM-DD shifted by whole days. */
+export function addDays(date: string, by: number): string {
+  const t = asDate(date);
+  t.setDate(t.getDate() + by);
+  return `${t.getFullYear()}-${String(t.getMonth() + 1).padStart(2, '0')}-${String(t.getDate()).padStart(2, '0')}`;
+}
+
+/** "Today", "Yesterday" or "Sun, 6 Dec". */
+export function relDay(date: string, labels: { today: string; yesterday: string }): string {
+  if (date === today()) return labels.today;
+  if (date === addDays(today(), -1)) return labels.yesterday;
+  return dayTitle(date);
+}
+
+/** A list amount without "Rp", signed by direction: "−20.000", "+5.430.000", or bare for a transfer. */
+export function signed(n: number, sign: '+' | '−' | ''): string {
+  return `${sign}${grouped(n)}`;
 }
 
 /** Time of day for "as of" stamps: "13:42". */

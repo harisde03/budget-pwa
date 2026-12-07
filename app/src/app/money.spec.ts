@@ -1,4 +1,4 @@
-import { dayTitle, grouped, monthTitle, parseRp, pct, rp, shiftMonth } from './money';
+import { addDays, dayTitle, fullDate, grouped, monthTitle, parseRp, pct, rp, shiftMonth } from './money';
 
 describe('money', () => {
   it('shows rupiah the way the sheet does', () => {
@@ -20,7 +20,10 @@ describe('money', () => {
     expect(monthTitle('2026-12')).toBe('December 2026');
     expect(shiftMonth('2026-12', 1)).toBe('2027-01');
     expect(shiftMonth('2026-01', -1)).toBe('2025-12');
-    expect(dayTitle('2026-12-06')).toBe('Sun 6 Dec');
+    expect(dayTitle('2026-12-06')).toBe('Sun, 6 Dec');
+    expect(fullDate('2026-12-06')).toBe('Sun, 6 Dec 2026');
+    expect(addDays('2026-12-01', -1)).toBe('2026-11-30');
+    expect(addDays('2026-12-31', 1)).toBe('2027-01-01');
     expect(pct(0.385)).toBe('39%');
   });
 });

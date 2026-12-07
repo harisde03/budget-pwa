@@ -3,9 +3,9 @@ import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { findRun, TABLES } from '../src/sheet';
 import { nextId } from '../src/ids';
-import { toMonth } from '../src/bootstrap';
+import { items, toMonth } from '../src/bootstrap';
 import { parseMonth, parseYmd } from '../src/sheet';
-import { sameEntry, validateEntry } from '../src/entries';
+import { feeEntry, sameEntry, validateEntry } from '../src/entries';
 import { parseSummary } from '../src/summary';
 
 // Row 4 of Transactions on the test copy: three blocks, Expenses and Income share headers.
@@ -57,6 +57,21 @@ assert.deepEqual(fieldsOf(() => validateEntry('income', { date: 'x', amount: 0, 
 assert.deepEqual(fieldsOf(() => validateEntry('transfer', { date: '2026-12-06', amount: 100, from: 'BSI', to: 'BSI' }, L)), ['to']);
 assert.deepEqual(fieldsOf(() => validateEntry('transfer', { date: '2026-12-06', amount: -100, from: 'BSI', to: 'JAGO' }, L)), ['amount']);
 assert.equal(fieldsOf(() => validateEntry('transfer', { date: '2026-12-06', amount: 100, from: 'BSI', to: 'JAGO' }, L)), null);
+
+// Budget item rows carry the Emoji column first; a blank emoji is null, the section label row is skipped.
+assert.deepEqual(items([['🍚', 'Makan', 'Needs'], ['', 'Hilang', 'Other'], ['', 'Income', ''], ['', '', '']]), [
+  { name: 'Makan', category: 'Needs', emoji: '🍚' },
+  { name: 'Hilang', category: 'Other', emoji: null },
+]);
+
+// transfer.create fee: none for 0 or missing, a Biaya Transfer expense from the From wallet otherwise.
+const tr = { date: '2026-12-07', amount: 400000, from: 'BAS', to: 'Dompet', description: ' Duit untuk Banda ' };
+assert.equal(feeEntry(tr), null);
+assert.equal(feeEntry({ ...tr, fee: 0 }), null);
+assert.deepEqual(feeEntry({ ...tr, fee: 2500 }), { date: '2026-12-07', amount: 2500, item: 'Biaya Transfer', wallet: 'BAS', description: 'Adm: Duit untuk Banda' });
+assert.equal(feeEntry({ ...tr, description: '', fee: 6500 })!.description, 'Adm:');
+assert.deepEqual(fieldsOf(() => feeEntry({ ...tr, fee: -2500 })), ['fee']);
+assert.deepEqual(fieldsOf(() => feeEntry({ ...tr, fee: '2500' })), ['fee']);
 
 // CONFLICT check compares what the app loaded with the row now.
 const row = { date: '2026-12-06', amount: 12000, description: 'Martabak PP', item: 'Makan', wallet: 'Dompet' };

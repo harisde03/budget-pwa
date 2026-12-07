@@ -1,18 +1,21 @@
-<main [class.bare]="bare()">
+<main [class.bare]="bare()" [class.full]="onAdd()">
   <router-outlet />
 </main>
 
-@if (!bare()) {
-  @if (!onAdd()) {
-    <a class="fab" routerLink="/add" [attr.aria-label]="S.addLabel"><app-icon name="plus" /></a>
-  }
+<app-toast [class.top]="onAdd()" />
+
+@if (!bare() && !onAdd()) {
   <nav class="tabs" [attr.aria-label]="S.tabsLabel">
     <div class="tabs-inner">
       @for (t of tabs; track t.path) {
-        <a [routerLink]="t.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: t.exact }">
-          <span class="pill"><app-icon [name]="t.icon" /></span>
-          <span>{{ t.label }}</span>
-        </a>
+        @if (t.path === '/add') {
+          <a class="plus" routerLink="/add" [attr.aria-label]="S.add"><app-icon name="plus" /></a>
+        } @else {
+          <a [routerLink]="t.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: t.exact }">
+            <app-icon [name]="t.icon" />
+            <span>{{ t.label }}</span>
+          </a>
+        }
       }
     </div>
   </nav>
