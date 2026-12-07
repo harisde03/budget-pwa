@@ -82,6 +82,7 @@ type Row = { name: string; emoji: string; category: string; f?: ItemFigures };
                     <span [class.neg]="over(r)">{{ rp(r.f!.actual) }}</span>
                     <span class="meta">{{ S.budget.of(rp(r.f!.planned)) }}</span>
                   </span>
+                  <span class="bar thin item-bar" aria-hidden="true"><span [style.width]="width(used(r))" [class.over]="over(r)"></span></span>
                 </button>
               }
             </div>
@@ -264,6 +265,15 @@ type Row = { name: string; emoji: string; category: string; f?: ItemFigures };
       font-size: 1.0625rem;
       line-height: 1;
     }
+    /* The item's progress line runs under its text, aligned past the emoji badge. */
+    .row:has(.item-bar) {
+      flex-wrap: wrap;
+      row-gap: 0.5rem;
+    }
+    .item-bar {
+      flex-basis: 100%;
+      margin-left: 2.875rem;
+    }
     .unplanned-head {
       padding-top: 0.625rem;
     }
@@ -423,6 +433,11 @@ export class Budget {
 
   protected width(share: number | null | undefined) {
     return `${Math.max(0, Math.min(100, Math.round((share ?? 0) * 100)))}%`;
+  }
+
+  /** Share of the plan used, as Add's item tiles show it. */
+  protected used(r: Row) {
+    return r.f?.planned ? (r.f.actual ?? 0) / r.f.planned : 0;
   }
 
   /** Only spending can run over; income above plan is good news. */

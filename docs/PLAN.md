@@ -99,7 +99,7 @@ Eight screens behind a bottom tab bar: Home, Activity, a centre "+" that opens A
 | **Home** | Month and year picker on the band; end balance, start balance and saved this month on the band; wallets grouped Direct and Indirect with group totals; "More figures" (expected, portfolio value, lent this month, Float, Full, Asset) folded by default; the last four entries; a sync card when anything is not synced; empty states for a new month and a fresh setup | Tap a wallet → Activity filtered to that wallet |
 | **Add** | Tabs: Expense · Income · Transfer, and only these three: loans and trades are added from their own screens (decided 7 Dec 2026, see the Loan, Stock and Fund forms below). Expense and income open on a grid of items, grouped by category, each tile with its emoji and the sheet's planned and actual for the month; items with nothing planned this month sit in a last group, "Not budgeted". Transfer shows From and To cards with balances, a swap button, balances after the transfer, and the last three transfers to repeat. Wallet, date, description and amount sit in a fixed bottom panel | Save, and "save and add another". Works offline (queued). Also opens in edit mode from Activity, filled in with the entry |
 | **Activity** (was Transactions) | Expenses, income and transfers for the chosen month in one list, newest first, grouped by day with daily in and out; wallet icon on each row; month total in and out; search on description and item; filters by type, wallet and category (a whole category or one item) | Tap a row → details → edit (opens Add in edit mode) or delete (confirm, then a 4-second Undo before the call is sent). Edit and delete need a connection |
-| **Budget** | Category usage (Needs, Wants, Savings, Emergency, Other: planned, actual, % used); expense items and income items with planned, actual and difference | Edit an item's planned amount for this month, or copy last month's plan to this month |
+| **Budget** | Spent this month against the plan (Summary's category Total and Left); category usage (Needs, Wants, Savings, Emergency, Other: planned, actual, % used); expense items and income items planned this month, each with planned, actual and a progress line; then every other item under "Not planned this month", with no actual (Summary lists only planned items, and the app does not add up transactions); a "No plan yet" state for a month with nothing planned. All figures come from `summary.get` | Edit an item's planned amount for this month (0 clears it), or copy last month's plan to this month: at once from the empty state, after a confirm when the month already has a plan, because the copy replaces it. Needs a connection; not queued |
 | **Portfolio** | Overview (stocks, mutual funds, RDN cash, total, realized P/L); stocks sorted by P/L with lot, average price, price, value, P/L, 2-day change; funds with units, NAV, value, P/L; Bibit portfolios with cost, value, P/L; trade history | Add a trade (a sheet on Portfolio, not an Add tab), edit or delete a trade, update a warrant price |
 | **History** | Chart of income, planned and spent per month; spending mix by category; end balance and net worth over time; the monthly table | Override a month's portfolio value (normally written automatically on the 1st of the next month) |
 | **Loans** | Per borrower: lent, repaid, still owed (settled hidden, with a "show settled" toggle); total still owed; entries per borrower | Add Lent / Repaid / Adjust (a sheet on Loans, not an Add tab); edit or delete an entry; "settle" a borrower (writes an Adjust row for the remaining amount) |
@@ -135,9 +135,8 @@ Error codes: `UNAUTHORIZED`, `VALIDATION` (with a `fields` map), `NOT_FOUND`, `C
 | Action | Params | Returns |
 | --- | --- | --- |
 | `bootstrap` | `month?` | `{ wallets, expenseItems, incomeItems, borrowers, tickers, funds, bibitPortfolios, months: [first, last], summary }`; each item carries `emoji` (or `null`) from the Budget Emoji column, the column left of Item |
-| `summary.get` | `month` | `{ month, startBalance, expected, endBalance, savedThisMonth, portfolioGainToday, wallets: [{ name, balance, share }], totals: { direct, indirect, portfolio, lentThisMonth, repaidThisMonth, float, full, asset }, categories: [{ name, planned, actual, pctUsed }], expenseItems: [{ name, category, planned, actual, diff }], incomeItems: […] }` |
+| `summary.get` | `month` | `{ month, startBalance, expected, endBalance, savedThisMonth, portfolioGainToday, wallets: [{ name, balance, share }], totals: { direct, indirect, portfolio, lentThisMonth, repaidThisMonth, float, full, asset }, categories: [{ name, planned, actual, pctUsed }], categoryTotal: { planned, actual, left, pctUsed }, expenseItems: [{ name, category, planned, actual, diff }], incomeItems: […], expenseTotal: { planned, actual, diff }, incomeTotal: {…} }`. The item lists hold only the items planned for the month, as Summary shows them |
 | `transactions.list` | `month`, `wallet?`, `item?` | `{ items: [{ ref, kind: "expense" \| "income" \| "transfer", date, amount, description, item?, wallet?, from?, to? }] }` |
-| `budget.get` | `month` | `{ expenseItems: [{ name, category, planned }], incomeItems: […] }` |
 | `history.get` | — | `{ rows: [{ month, start, income, planned, spent, needs, wants, savings, emergency, other, lent, repaid, owed, invested, investedTotal, end, saved, saveRate, portfolioValue, netWorth }], totals }` |
 | `loans.get` | `includeSettled?` | `{ stillOwed, borrowers: [{ name, lent, repaid, owed }], entries: [{ ref, date, borrower, description, type, amount, wallet }] }` |
 | `portfolio.get` | — | `{ overview, stocks: [{ ticker, lot, avgPrice, cost, price, value, pl, pct, prev2dPrice, pl2d }], funds: [{ fund, units, avgNav, cost, nav, value, pl, pct }], bibitPortfolios: [{ name, cost, value, pl, pct }], warrantPrices }` |
@@ -156,8 +155,8 @@ Error codes: `UNAUTHORIZED`, `VALIDATION` (with a `fields` map), `NOT_FOUND`, `C
 | `fundTrade.create` | `date, type, fund, portfolio, units?, amount` |
 | `<entity>.update` | `ref, before, after` (entity = expense, income, transfer, loan, stockTrade, fundTrade) |
 | `<entity>.delete` | `ref, before` |
-| `budget.setPlanned` | `item, kind: "expense" \| "income", month, amount` |
-| `budget.copyMonth` | `from, to` (copies every item's planned amount) |
+| `budget.setPlanned` | `item, kind: "expense" \| "income", month, amount` (amount ≥ 0; 0 clears the cell, the sheet's "not planned"; returns the summary) |
+| `budget.copyMonth` | `from, to` (copies every item's planned amount, blanks included, so `to` ends up exactly like `from`; writes item rows only, never the blank rows between groups; returns `copied`, the number of items with an amount, and the summary of `to`) |
 | `history.setPortfolioValue` | `month, amount` |
 | `wallet.create` / `.update` / `.delete` | `name, group, color, opening, broker` (`update` takes `oldName`) |
 | `item.create` / `.update` / `.delete` | `kind, name, category` (`update` takes `oldName`) |
@@ -264,7 +263,7 @@ Release 1 is milestones 1–5 and ends with the app running on the real workbook
 
 **Later releases** (each on the copy first, then `clasp push` and redeploy the real project)
 
-6. **Budget.** Budget screen, `budget.setPlanned`, `budget.copyMonth`.
+6. **Budget.** Budget screen, `budget.setPlanned`, `budget.copyMonth`. The screen reads `summary.get`, so there is no `budget.get` (decided 7 Dec 2026).
    - Check: changing a planned amount in the app matches the Budget cell and Summary's planned total.
 7. **Loans.** Loans screen, Lent / Repaid / Adjust, settle.
    - Check: settling a borrower hides them and Loans K3 drops by their amount.
