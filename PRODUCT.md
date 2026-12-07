@@ -29,8 +29,8 @@ Not a budgeting product. It is a fast input and viewing surface for one existing
 - Phone, often outdoors or in a shop, sometimes offline. Offline entries queue and sync later, shown as "pending" or "syncing".
 - Writes take 3 to 6 seconds, so saves are optimistic: the entry appears at once, then confirms or rolls back.
 - The owner may have the sheet open at the same time.
-- Screens: Home, Add (Expense, Income, Transfer, Loan, Stock, Fund), Transactions, Budget, Portfolio, History, Loans, Settings. Bottom tab bar plus a "+" button on every screen.
-- Release 1 covers Add (Expense, Income, Transfer), Home, Transactions and offline. Other areas follow as separate releases.
+- Screens: Home, Add (Expense, Income, Transfer, Loan, Stock, Fund), Activity, Budget, Portfolio, History, Loans, Settings. Bottom tab bar with a centre "+".
+- Release 1 covers Add (Expense, Income, Transfer), Home, Activity and offline. Other areas follow as separate releases.
 
 ## Capabilities and Constraints
 

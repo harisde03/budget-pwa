@@ -67,6 +67,7 @@ These are all the ranges the API reads or writes. "W" = the app writes typed val
 | \[MASTER\] | As-of date | F2 | Date the opening balances refer to (28/02/25) | W |
 | \[MASTER\] | Category targets | H5:M (header row 4) | Category · Percentage · Expectation *auto* · Custom Value · Cust. Percentage *auto* · Diff. *auto*. Rows: Needs, Wants, Savings, Emergency, Other, Sum | W (Percentage, Custom Value) |
 | \[MASTER\] | Mutual funds | O5:Q (header row 4) | Fund · Bibit URL · Nav (stored as text, read with VALUE) | W |
+| \[MASTER\] | Item emoji | S5:T (header row 4, title "Item emoji" in S2) | Item · Emoji. One row per expense or income item; an item without a row shows a plain dot. Added 7 Dec 2026 | W (Settings release); R in Release 1 |
 | Transactions | Expenses | B5:G (header row 4) | ID · Date · Amount · Description · Category (an expense item) · Transaction (wallet) | W (ID: API or onEdit only) |
 | Transactions | Income | I5:N | ID · Date · Amount · Description · Category (an income item) · Transaction (wallet) | W (ID: API or onEdit only) |
 | Transactions | Transfers | P5:U | ID · Date · Amount · Description · From (wallet) · To (wallet) | W (ID: API or onEdit only) |
@@ -90,13 +91,15 @@ Date cells hold real dates (serial numbers), shown as dd/mm/yy. Amounts are plai
 
 ## Screens
 
-Eight screens behind a bottom tab bar (Home, Transactions, Budget, Portfolio, More), with a floating "+" button on every screen that opens Add. History, Loans and Settings sit under More. Every list screen has a month and year picker that defaults to the current month.
+Eight screens behind a bottom tab bar: Home, Activity, a centre "+" that opens Add, Budget, More. Portfolio, History, Loans and Settings sit under More. Every list screen has a month and year picker that defaults to the current month.
+
+**Release 1 design (7 Dec 2026).** Home, Add and Activity follow the "Release 1 — calm" page of the [design canvas](https://claude.ai/artifact/McSzCvEZqBW5AYMcZxJArS) and the [Release 1 build spec](https://claude.ai/artifact/AD2qjkvXyutAtd5vZ2icP6). The canvas decides the look, this plan decides the data. The visual system is in `DESIGN.md`.
 
 | Screen | Shows (reads) | Actions (writes) |
 | --- | --- | --- |
-| **Home** | Month title; start, expected and end balance; saved this month; portfolio gain today; one card per wallet (name, colour, balance); Direct, Indirect and Portfolio totals; lent and repaid this month; Float / Full / Asset | Tap a wallet card → Transactions filtered to that wallet |
-| **Add** | One form with tabs: Expense · Income · Transfer · Loan · Stock · Fund. Date defaults to today, amount field first with a numeric keypad, recent items and wallets offered first | Save, and "save and add another". Works offline (queued) |
-| **Transactions** | Expenses, income and transfers for the chosen month in one list, newest first, each marked by type; filter by wallet and by item; daily subtotals | Tap a row → edit or delete |
+| **Home** | Month and year picker on the band; end balance, start balance and saved this month on the band; wallets grouped Direct and Indirect with group totals; "More figures" (expected, portfolio value, lent this month, Float, Full, Asset) folded by default; the last four entries; a sync card when anything is not synced; empty states for a new month and a fresh setup | Tap a wallet → Activity filtered to that wallet |
+| **Add** | Tabs: Expense · Income · Transfer (Loan, Stock and Fund come with their releases). Expense and income open on a grid of items, grouped by category, each tile with its emoji and the sheet's planned and actual for the month; items with nothing planned this month sit in a last group, "Not budgeted". Transfer shows From and To cards with balances, a swap button, balances after the transfer, and the last three transfers to repeat. Wallet, date, description and amount sit in a fixed bottom panel | Save, and "save and add another". Works offline (queued). Also opens in edit mode from Activity, filled in with the entry |
+| **Activity** (was Transactions) | Expenses, income and transfers for the chosen month in one list, newest first, grouped by day with daily in and out; wallet icon on each row; month total in and out; search on description and item; filters by type, wallet and category (a whole category or one item) | Tap a row → details → edit (opens Add in edit mode) or delete (confirm, then a 4-second Undo before the call is sent). Edit and delete need a connection |
 | **Budget** | Category usage (Needs, Wants, Savings, Emergency, Other: planned, actual, % used); expense items and income items with planned, actual and difference | Edit an item's planned amount for this month, or copy last month's plan to this month |
 | **Portfolio** | Overview (stocks, mutual funds, RDN cash, total, realized P/L); stocks sorted by P/L with lot, average price, price, value, P/L, 2-day change; funds with units, NAV, value, P/L; Bibit portfolios with cost, value, P/L; trade history | Add a trade (opens Add), edit or delete a trade, update a warrant price |
 | **History** | Chart of income, planned and spent per month; spending mix by category; end balance and net worth over time; the monthly table | Override a month's portfolio value (normally written automatically on the 1st of the next month) |
@@ -105,13 +108,13 @@ Eight screens behind a bottom tab bar (Home, Transactions, Budget, Portfolio, Mo
 
 **Add form fields**
 
-- **Expense / Income:** date, amount, item (dropdown), wallet (dropdown), description (optional).
-- **Transfer:** date, amount, from wallet, to wallet (must differ), description.
+- **Expense / Income:** item (grid), wallet, date (Today, Yesterday or a picked date), description (optional), amount.
+- **Transfer:** from wallet, to wallet (must differ; picking the other side's wallet swaps them), date, description, amount. A transfer fee is not decided yet (open question in the build spec).
 - **Loan:** date, borrower (pick or type a new one), type, amount, wallet (hidden for Adjust), description.
 - **Stock:** date, BUY/SELL, ticker, lot, price, amount paid or received (pre-filled as lot × price × 100, editable for fees).
 - **Fund:** date, BUY/SELL, fund, Bibit portfolio, amount, units (on SELL: a "sell all" switch leaves units blank).
 
-**Look and feel:** phone-first, one column, large tap targets. Rupiah is shown as Rp 1.234.567 (Indonesian format) everywhere, in inputs and in lists. Wallet colours come from \[MASTER\]. Negative and positive P/L use red and green as the sheet does.
+**Look and feel:** phone-first, one column, large tap targets, the calm system in `DESIGN.md`. Rupiah is shown as Rp 1.234.567 (Indonesian format) everywhere, in inputs and in lists. Wallets show their icon; wallet colours come from \[MASTER\]. Item emoji come from \[MASTER\] Item emoji. Negative and positive P/L use red and green as the sheet does.
 
 ## API
 
@@ -132,7 +135,7 @@ Error codes: `UNAUTHORIZED`, `VALIDATION` (with a `fields` map), `NOT_FOUND`, `C
 
 | Action | Params | Returns |
 | --- | --- | --- |
-| `bootstrap` | `month?` | `{ wallets, expenseItems, incomeItems, borrowers, tickers, funds, bibitPortfolios, months: [first, last], summary }` |
+| `bootstrap` | `month?` | `{ wallets, expenseItems, incomeItems, borrowers, tickers, funds, bibitPortfolios, months: [first, last], summary }`; each item carries `emoji` (or `null`) from \[MASTER\] Item emoji |
 | `summary.get` | `month` | `{ month, startBalance, expected, endBalance, savedThisMonth, portfolioGainToday, wallets: [{ name, balance, share }], totals: { direct, indirect, portfolio, lentThisMonth, repaidThisMonth, float, full, asset }, categories: [{ name, planned, actual, pctUsed }], expenseItems: [{ name, category, planned, actual, diff }], incomeItems: […] }` |
 | `transactions.list` | `month`, `wallet?`, `item?` | `{ items: [{ ref, kind: "expense" \| "income" \| "transfer", date, amount, description, item?, wallet?, from?, to? }] }` |
 | `budget.get` | `month` | `{ expenseItems: [{ name, category, planned }], incomeItems: […] }` |
@@ -250,8 +253,11 @@ Release 1 is milestones 1–5 and ends with the app running on the real workbook
 3. **Record and view money.** Add (Expense, Income, Transfer), Home (`summary.get`), Transactions list with edit and delete.
    - Check: an expense added in the app appears in the right block in date order with the next number, Summary's end balance moves by the same amount, and deleting it restores both.
    - Check: time a write on a full-sized copy (about 2,200 expense rows). Target under 6 seconds.
+3b. **Release 1 redesign.** Rebuild Home, Add and Activity to the "Release 1 — calm" canvas and `DESIGN.md`: item grid with emoji and Not budgeted group, transfer cards, Add in edit mode, Activity search and the three filters, delete with Undo, the new tab bar, and the empty states. API: add the \[MASTER\] Item emoji table and return `emoji` from `bootstrap`.
+   - Check: every screen matches its canvas artboard on a phone; Add's tiles match Summary's planned and actual for the month; the build spec's acceptance list passes except the offline items.
 4. **Offline queue.** IndexedDB queue that syncs when the app regains a connection or opens; idempotency through the clientId log (rule 9).
    - Check: three entries added in airplane mode sync once each when the connection returns; none is duplicated.
+   - Check: the sync card on Home shows waiting, offline, syncing and failed as on the canvas; Edit and Delete are disabled offline.
 5. **Switch to the real workbook.** Create a script project bound to the real workbook, `clasp push` the same code, run step 0 there, deploy it as a web app, set its token in Script Properties, and enter the new API URL and token in the app's settings.
    - Check: one test expense recorded and deleted through the app leaves Summary's figures unchanged.
 
