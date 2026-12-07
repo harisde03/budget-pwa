@@ -22,6 +22,10 @@ export type Summary = {
   categories?: { name: string; planned: number | null; actual: number | null; pctUsed: number | null }[];
   expenseItems?: ItemFigures[];
   incomeItems?: ItemFigures[];
+  /** Summary's category Total row and the "Left" under it. */
+  categoryTotal?: { planned: number | null; actual: number | null; left: number | null; pctUsed: number | null };
+  expenseTotal?: { planned: number | null; actual: number | null; diff: number | null };
+  incomeTotal?: { planned: number | null; actual: number | null; diff: number | null };
 };
 /** What a person fills in. Expense/income use item + wallet, transfers use from + to (and an optional fee on create). */
 export type Draft = { date: string; amount: number; description: string; item?: string; wallet?: string; from?: string; to?: string; fee?: number };
@@ -386,6 +390,22 @@ export class Store {
     this.lists.update((l) => (l[month] ? { ...l, [month]: { ...l[month], data: l[month].data.filter((x) => refKey(x.ref) !== key) } } : l));
     forget();
     await this.loadList(month);
+  }
+
+  // ---- budget (online only: the plan is not an entry, so it is never queued) ----------------------
+
+  async setPlanned(kind: 'expense' | 'income', item: string, month: string, amount: number) {
+    const r = await this.api.call<{ summary: Summary | null }>('budget.setPlanned', { kind, item, month, amount });
+    if (r.summary) this.putSummary(r.summary);
+    else void this.loadSummary(month);
+  }
+
+  /** Returns how many items had an amount in `from`. */
+  async copyPlan(from: string, to: string) {
+    const r = await this.api.call<{ copied: number; summary: Summary | null }>('budget.copyMonth', { from, to });
+    if (r.summary) this.putSummary(r.summary);
+    else void this.loadSummary(to);
+    return r.copied;
   }
 
   // ---- recent choices first ------------------------------------------------

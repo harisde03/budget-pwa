@@ -1,6 +1,7 @@
 import { inject } from '@angular/core';
 import { Router, Routes } from '@angular/router';
 import { Activity } from './activity';
+import { Budget } from './budget';
 import { Api } from './api';
 import { EntryForm } from './entry-form';
 import { Home } from './home';
@@ -19,7 +20,7 @@ export const routes: Routes = [
       { path: 'activity', component: Activity },
       { path: 'add', component: EntryForm },
       { path: 'edit/:block/:id', component: EntryForm },
-      { path: 'budget', component: Soon, data: { title: S.tabs.budget } },
+      { path: 'budget', component: Budget },
       { path: 'more', component: More },
       { path: 'more/portfolio', component: Soon, data: { title: S.more.portfolio } },
       { path: 'more/history', component: Soon, data: { title: S.more.history } },

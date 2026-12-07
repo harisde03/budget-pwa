@@ -39,16 +39,22 @@ export function parseSummary(g: unknown[][], month: string) {
   for (let r = catRow + 1; g[r] && g[r][nameCol] !== '' && String(g[r][nameCol]).trim() !== 'Total'; r++)
     categories.push({ name: String(g[r][nameCol]), planned: num(g[r][nameCol + 1]), actual: num(g[r][valCol]), pctUsed: num(g[r][shareCol]) });
 
-  // Expenses and Income item tables: header "Planned · Actual · Diff.", a totals row, then items.
-  const items = (nth: number) => {
+  // The categories' Total row, and the "Left" figure under its actual.
+  const [totalRow] = at('Total');
+  const [leftRow] = at('Left');
+
+  // Expenses and Income item tables: header "Planned · Actual · Diff.", a totals row, then the planned items only.
+  const table = (nth: number) => {
     const hit = findRun(g, ['Planned', 'Actual', 'Diff.'], nth);
     if (!hit) throw new AppError('INTERNAL', 'Summary item tables not found');
     const [hr, pc] = hit; // 1-based header row/col of "Planned"; the totals row is 0-based hr, items follow
-    const out = [];
+    const items = [];
     for (let r = hr + 1; g[r] && g[r][pc - 3] !== ''; r++)
-      out.push({ name: String(g[r][pc - 3]), category: String(g[r][pc - 2]), planned: num(g[r][pc - 1]), actual: num(g[r][pc]), diff: num(g[r][pc + 1]) });
-    return out;
+      items.push({ name: String(g[r][pc - 3]), category: String(g[r][pc - 2]), planned: num(g[r][pc - 1]), actual: num(g[r][pc]), diff: num(g[r][pc + 1]) });
+    return { items, total: { planned: num(g[hr][pc - 1]), actual: num(g[hr][pc]), diff: num(g[hr][pc + 1]) } };
   };
+  const exp = table(0);
+  const inc = table(1);
 
   return {
     month,
@@ -69,8 +75,11 @@ export function parseSummary(g: unknown[][], month: string) {
       asset: num(g[rowOf('Asset')][valCol]),
     },
     categories,
-    expenseItems: items(0),
-    incomeItems: items(1),
+    categoryTotal: { planned: num(g[totalRow][nameCol + 1]), actual: num(g[totalRow][valCol]), left: num(g[leftRow][valCol]), pctUsed: num(g[totalRow][shareCol]) },
+    expenseItems: exp.items,
+    incomeItems: inc.items,
+    expenseTotal: exp.total,
+    incomeTotal: inc.total,
   };
 }
 

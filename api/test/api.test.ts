@@ -7,6 +7,11 @@ import { items, toMonth } from '../src/bootstrap';
 import { parseMonth, parseYmd } from '../src/sheet';
 import { feeEntry, sameEntry, validateEntry } from '../src/entries';
 import { parseSummary } from '../src/summary';
+import { runs } from '../src/budget';
+
+// copyMonth writes only item rows: consecutive runs, skipping the blank rows between groups.
+assert.deepEqual(runs([7, 8, 9, 11, 12, 30]), [[7, 3], [11, 2], [30, 1]]);
+assert.deepEqual(runs([]), []);
 
 // Row 4 of Transactions on the test copy: three blocks, Expenses and Income share headers.
 const tx = [[], [], [], ['', 'ID', 'Date', 'Amount', 'Description', 'Category', 'Transaction', '', 'ID', 'Date', 'Amount', 'Description', 'Category', 'Transaction', '', 'ID', 'Date', 'Amount', 'Description', 'From', 'To']];
@@ -101,9 +106,10 @@ put(20, 'B', 'Portfolio'); put(20, 'C', 11597419); put(20, 'L', 21345089); put(2
 put(21, 'B', 'Lent this month'); put(21, 'C', 396000); put(21, 'L', 0); put(21, 'M', 'Repaid');
 put(23, 'B', 'Money Usage by Categories');
 put(24, 'A', 0.24); put(24, 'B', 'Needs'); put(24, 'C', 2810000); put(24, 'L', 157000); put(24, 'M', 0.06);
-put(25, 'B', 'Total'); put(25, 'C', 11500000);
+put(25, 'B', 'Total'); put(25, 'C', 11500000); put(25, 'L', 4451081); put(25, 'M', 0.39); put(26, 'L', 7048919); put(26, 'M', 'Left');
 put(27, 'B', 'Expenses'); put(27, 'H', 'Income');
 put(28, 'D', 'Planned'); put(28, 'E', 'Actual'); put(28, 'F', 'Diff.'); put(28, 'J', 'Planned'); put(28, 'K', 'Actual'); put(28, 'L', 'Diff.');
+put(29, 'D', 11500000); put(29, 'E', 4451081); put(29, 'F', 7048919); put(29, 'J', 18860000); put(29, 'K', 5430000); put(29, 'L', 13430000);
 put(29, 'B', 'Budget'); put(29, 'C', 'Category'); put(29, 'H', 'Budget'); put(29, 'I', 'Category');
 put(30, 'B', 'Makan'); put(30, 'C', 'Needs'); put(30, 'D', 500000); put(30, 'E', 88000); put(30, 'F', 412000);
 put(30, 'H', 'Slip Kominsa'); put(30, 'I', 'Income'); put(30, 'J', 10430000); put(30, 'K', 5430000); put(30, 'L', 5000000);
@@ -117,6 +123,9 @@ assert.deepEqual(sum.wallets, [{ name: 'Dompet', balance: 122000, share: 0.11 },
 assert.deepEqual(sum.totals, { direct: 1109250, indirect: 9638419, portfolio: 11597419, lentThisMonth: 396000, repaidThisMonth: 0, float: 3608750, full: 10747669, asset: 21345089 });
 assert.deepEqual(sum.categories, [{ name: 'Needs', planned: 2810000, actual: 157000, pctUsed: 0.06 }]);
 assert.deepEqual(sum.expenseItems.map((i) => [i.name, i.planned, i.actual]), [['Makan', 500000, 88000], ['Kos', 710000, 0]]);
+assert.deepEqual(sum.categoryTotal, { planned: 11500000, actual: 4451081, left: 7048919, pctUsed: 0.39 });
+assert.deepEqual(sum.expenseTotal, { planned: 11500000, actual: 4451081, diff: 7048919 });
+assert.deepEqual(sum.incomeTotal, { planned: 18860000, actual: 5430000, diff: 13430000 });
 assert.deepEqual(sum.incomeItems, [{ name: 'Slip Kominsa', category: 'Income', planned: 10430000, actual: 5430000, diff: 5000000 }]);
 
 // Built bundle: entry points are top-level functions, and a bad token touches nothing.

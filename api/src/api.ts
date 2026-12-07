@@ -1,6 +1,7 @@
 // doPost: { token, action, clientId?, params } → { ok: true, data } | { ok: false, error: { code, message, fields? } }
 import { AppError } from './sheet';
 import { bootstrap, summaryGet } from './bootstrap';
+import { copyMonth, setPlanned } from './budget';
 import { BLOCKS, create, list, remove, update } from './entries';
 
 type Handler = (params: Record<string, unknown>, clientId: unknown) => unknown;
@@ -9,6 +10,8 @@ const ACTIONS: Record<string, Handler> = {
   bootstrap,
   'summary.get': summaryGet,
   'transactions.list': list,
+  'budget.setPlanned': setPlanned,
+  'budget.copyMonth': copyMonth,
 };
 for (const b of BLOCKS) {
   ACTIONS[`${b}.create`] = (p, cid) => create(b, p, cid);
