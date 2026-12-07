@@ -67,12 +67,11 @@ These are all the ranges the API reads or writes. "W" = the app writes typed val
 | \[MASTER\] | As-of date | F2 | Date the opening balances refer to (28/02/25) | W |
 | \[MASTER\] | Category targets | H5:M (header row 4) | Category · Percentage · Expectation *auto* · Custom Value · Cust. Percentage *auto* · Diff. *auto*. Rows: Needs, Wants, Savings, Emergency, Other, Sum | W (Percentage, Custom Value) |
 | \[MASTER\] | Mutual funds | O5:Q (header row 4) | Fund · Bibit URL · Nav (stored as text, read with VALUE) | W |
-| \[MASTER\] | Item emoji | S5:T (header row 4, title "Item emoji" in S2) | Item · Emoji. One row per expense or income item; an item without a row shows a plain dot. Added 7 Dec 2026 | W (Settings release); R in Release 1 |
 | Transactions | Expenses | B5:G (header row 4) | ID · Date · Amount · Description · Category (an expense item) · Transaction (wallet) | W (ID: API or onEdit only) |
 | Transactions | Income | I5:N | ID · Date · Amount · Description · Category (an income item) · Transaction (wallet) | W (ID: API or onEdit only) |
 | Transactions | Transfers | P5:U | ID · Date · Amount · Description · From (wallet) · To (wallet) | W (ID: API or onEdit only) |
-| Budget | Expense items | B7:AK60 (header row 6) | Item · Category · one column per month, D = Mar 2025 … AK = Dec 2027 (planned Rp) | W |
-| Budget | Income items | B64:AK87 (header row 63) | Item · Category · one column per month, same layout | W |
+| Budget | Expense items | B7:AL60 (header row 6) | Emoji (header "😀") · Item · Category · one column per month, E = Mar 2025 … AL = Dec 2027 (planned Rp). The Emoji column was inserted before Item on 7 Dec 2026 (test copy); a blank emoji shows a plain dot | W (emoji: Settings release; R in Release 1) |
+| Budget | Income items | B64:AL87 (header row 63) | Emoji · Item · Category · one column per month, same layout | W |
 | Loans | Entries | B11:H (header row 9, summary row 10) | ID · Date · Borrower · Description · Type (Lent / Repaid / Adjust) · Amount · Wallet (blank for Adjust) | W (ID: API or onEdit only) |
 | Loans | Per borrower | J11:M *auto* (spill) | Borrower · Lent · Repaid · Still owed; settled borrowers are hidden. Total still owed in K3 | R |
 | Stock Trades | Trades | B8:K (header row 6, summary row 7) | ID · Date · Type (BUY/SELL) · Ticker · Lot · Price · Amount (Rp actually paid or received) · Fee *auto* · Cost (avg) *auto* · Realized P/L *auto* | W (B:H) |
@@ -109,12 +108,12 @@ Eight screens behind a bottom tab bar: Home, Activity, a centre "+" that opens A
 **Add form fields**
 
 - **Expense / Income:** item (grid), wallet, date (Today, Yesterday or a picked date), description (optional), amount.
-- **Transfer:** from wallet, to wallet (must differ; picking the other side's wallet swaps them), date, description, amount. A transfer fee is not decided yet (open question in the build spec).
+- **Transfer:** from wallet, to wallet (must differ; picking the other side's wallet swaps them), date, description, amount. Optional fee (No fee, 2.500, 6.500 or typed): saved as its own expense row, item **Biaya Transfer** (category Other), from the From wallet, same date, description "Adm: <transfer description>". This is for the known, automatic fee a transfer costs. Unexpected bank admin is not a transfer fee: the owner records it as an ordinary expense under **Hilang**.
 - **Loan:** date, borrower (pick or type a new one), type, amount, wallet (hidden for Adjust), description.
 - **Stock:** date, BUY/SELL, ticker, lot, price, amount paid or received (pre-filled as lot × price × 100, editable for fees).
 - **Fund:** date, BUY/SELL, fund, Bibit portfolio, amount, units (on SELL: a "sell all" switch leaves units blank).
 
-**Look and feel:** phone-first, one column, large tap targets, the calm system in `DESIGN.md`. Rupiah is shown as Rp 1.234.567 (Indonesian format) everywhere, in inputs and in lists. Wallets show their icon; wallet colours come from \[MASTER\]. Item emoji come from \[MASTER\] Item emoji. Negative and positive P/L use red and green as the sheet does.
+**Look and feel:** phone-first, one column, large tap targets, the calm system in `DESIGN.md`. Rupiah is shown as Rp 1.234.567 (Indonesian format) everywhere, in inputs and in lists. Wallets show their icon; wallet colours come from \[MASTER\]. Item emoji come from the Budget tab's Emoji column. Negative and positive P/L use red and green as the sheet does.
 
 ## API
 
@@ -135,7 +134,7 @@ Error codes: `UNAUTHORIZED`, `VALIDATION` (with a `fields` map), `NOT_FOUND`, `C
 
 | Action | Params | Returns |
 | --- | --- | --- |
-| `bootstrap` | `month?` | `{ wallets, expenseItems, incomeItems, borrowers, tickers, funds, bibitPortfolios, months: [first, last], summary }`; each item carries `emoji` (or `null`) from \[MASTER\] Item emoji |
+| `bootstrap` | `month?` | `{ wallets, expenseItems, incomeItems, borrowers, tickers, funds, bibitPortfolios, months: [first, last], summary }`; each item carries `emoji` (or `null`) from the Budget Emoji column, the column left of Item |
 | `summary.get` | `month` | `{ month, startBalance, expected, endBalance, savedThisMonth, portfolioGainToday, wallets: [{ name, balance, share }], totals: { direct, indirect, portfolio, lentThisMonth, repaidThisMonth, float, full, asset }, categories: [{ name, planned, actual, pctUsed }], expenseItems: [{ name, category, planned, actual, diff }], incomeItems: […] }` |
 | `transactions.list` | `month`, `wallet?`, `item?` | `{ items: [{ ref, kind: "expense" \| "income" \| "transfer", date, amount, description, item?, wallet?, from?, to? }] }` |
 | `budget.get` | `month` | `{ expenseItems: [{ name, category, planned }], incomeItems: […] }` |
@@ -150,7 +149,7 @@ Error codes: `UNAUTHORIZED`, `VALIDATION` (with a `fields` map), `NOT_FOUND`, `C
 | Action | Params |
 | --- | --- |
 | `expense.create` / `income.create` | `date, amount, item, wallet, description?` |
-| `transfer.create` | `date, amount, from, to, description?` |
+| `transfer.create` | `date, amount, from, to, description?, fee?` (a fee above 0 also writes an expense row: item Biaya Transfer, wallet `from`, same date, description "Adm: <description>", in the same lock; returns both refs) |
 | `loan.create` | `date, borrower, type, amount, wallet?, description?` |
 | `loan.settle` | `borrower, date` (writes an Adjust row for the amount still owed) |
 | `stockTrade.create` | `date, type, ticker, lot, price, amount` |
@@ -201,6 +200,7 @@ The workbook was built for hand entry, so the API has to respect how it is laid 
 | Income | Not zero; negative allowed with a confirm prompt | A negative income is income given back (the sheet has 2) |
 | Selisih saldo, either side | Positive only | The side carries the direction: money missing = expense, money found = income. No negative Selisih saldo rows exist |
 | Transfer | Positive only | Direction is From → To |
+| Transfer fee | Positive only, optional | Written as a separate Biaya Transfer expense from the From wallet (unexpected bank admin stays a manual Hilang expense). Afterwards it is an ordinary expense: edited or deleted on its own |
 | Loan Lent, Repaid | Positive only | Lent raises what is owed, Repaid lowers it |
 | Loan Adjust | Not zero, either sign | Still owed = Lent − Repaid − Adjust. A positive Adjust lowers what is owed (written off or settled outside the app); a negative Adjust raises it. The sheet has both. No wallet |
 | `loan.settle` | — | Writes one Adjust row equal to the borrower's current still-owed amount, with its sign (negative if they overpaid), dated today, no wallet. Still owed becomes 0 and the borrower is hidden |
@@ -210,7 +210,7 @@ The workbook was built for hand entry, so the API has to respect how it is laid 
 
 12. **Renaming a wallet, item, borrower or fund** must also rewrite every row that uses the old name (Transactions, Loans, Budget, trade tabs, \[MASTER\]), because the sheet matches by name. Use `TextFinder` with match-entire-cell inside the right columns only.
 13. **Removing a wallet or item that is still used** is refused with `VALIDATION`, listing how many rows use it. The app offers rename or merge instead.
-14. **Adding a budget item** inserts a sheet row inside its block (before the last item row of B7:B60 or B64:B87), copying the formats of the row above, then sets name, category and planned amounts. Appending below the block would leave it out of Summary and History.
+14. **Adding a budget item** inserts a sheet row inside its block (before the last item row of C7:C60 or C64:C87), copying the formats of the row above, then sets emoji, name, category and planned amounts. Appending below the block would leave it out of Summary and History.
 15. **Item order** in Budget is the owner's chosen order (most recurring first, Selisih saldo last). Reordering in Settings moves rows with `moveRows`.
 
 **Reading computed values**
@@ -253,12 +253,12 @@ Release 1 is milestones 1–5 and ends with the app running on the real workbook
 3. **Record and view money.** Add (Expense, Income, Transfer), Home (`summary.get`), Transactions list with edit and delete.
    - Check: an expense added in the app appears in the right block in date order with the next number, Summary's end balance moves by the same amount, and deleting it restores both.
    - Check: time a write on a full-sized copy (about 2,200 expense rows). Target under 6 seconds.
-3b. **Release 1 redesign.** Rebuild Home, Add and Activity to the "Release 1 — calm" canvas and `DESIGN.md`: item grid with emoji and Not budgeted group, transfer cards, Add in edit mode, Activity search and the three filters, delete with Undo, the new tab bar, and the empty states. API: add the \[MASTER\] Item emoji table and return `emoji` from `bootstrap`.
-   - Check: every screen matches its canvas artboard on a phone; Add's tiles match Summary's planned and actual for the month; the build spec's acceptance list passes except the offline items.
+3b. **Release 1 redesign.** Rebuild Home, Add and Activity to the "Release 1 — calm" canvas and `DESIGN.md`: item grid with emoji and Not budgeted group, transfer cards, Add in edit mode, Activity search and the three filters, delete with Undo, the new tab bar, and the empty states. API: return `emoji` from `bootstrap`, read from the Budget Emoji column (already filled in the test copy, 7 Dec 2026, along with the new item Biaya Transfer), and the optional `fee` on `transfer.create`.
+   - Check: every screen matches its canvas artboard on a phone; Add's tiles match Summary's planned and actual for the month; the build spec's acceptance list passes except the offline items; a transfer with a fee writes one Transfers row and one Biaya Transfer expense.
 4. **Offline queue.** IndexedDB queue that syncs when the app regains a connection or opens; idempotency through the clientId log (rule 9).
    - Check: three entries added in airplane mode sync once each when the connection returns; none is duplicated.
    - Check: the sync card on Home shows waiting, offline, syncing and failed as on the canvas; Edit and Delete are disabled offline.
-5. **Switch to the real workbook.** Create a script project bound to the real workbook, `clasp push` the same code, run step 0 there, deploy it as a web app, set its token in Script Properties, and enter the new API URL and token in the app's settings.
+5. **Switch to the real workbook.** Create a script project bound to the real workbook, `clasp push` the same code, run step 0 there, insert the Budget Emoji column before Item and copy its values from the test copy, add the expense item Biaya Transfer (💸, Other) after Hilang following rule 14, deploy it as a web app, set its token in Script Properties, and enter the new API URL and token in the app's settings.
    - Check: one test expense recorded and deleted through the app leaves Summary's figures unchanged.
 
 **Later releases** (each on the copy first, then `clasp push` and redeploy the real project)
@@ -281,4 +281,4 @@ Release 1 is milestones 1–5 and ends with the app running on the real workbook
 - **Indonesian.** Keep every label in one translation file from the start (Angular i18n or a small key–value service), so adding `id` is a translation job, not a refactor.
 - **Voice and AI logging.** The same API can back an MCP server later, so a phone assistant can log "paid 30,000 for petrol from Dompet" as `expense.create`.
 - **Automatic fund NAVs.** NAVs in \[MASTER\] are typed today; a daily Apps Script trigger could fetch them if a reliable source turns up. That would also make the monthly portfolio value current.
-- **Budget months past Dec 2027.** Budget has one column per month from D (Mar 2025) to AK (Dec 2027). New months must be inserted **inside D:AK** (for example before AK, then the months reordered), not after AK, or the existing formulas on Summary and History will not cover them. History needs one new row per added month. Build and test this as its own step before Dec 2027.
+- **Budget months past Dec 2027.** Budget has one column per month from E (Mar 2025) to AL (Dec 2027). New months must be inserted **inside E:AL** (for example before AL, then the months reordered), not after AL, or the existing formulas on Summary and History will not cover them. History needs one new row per added month. Build and test this as its own step before Dec 2027.
