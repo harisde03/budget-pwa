@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 import { findRun, TABLES } from '../src/sheet';
-import { nextId } from '../src/ids';
+import { expiredClientIds, nextId } from '../src/ids';
 import { items, toMonth } from '../src/bootstrap';
 import { parseMonth, parseYmd } from '../src/sheet';
 import { feeEntry, sameEntry, validateEntry } from '../src/entries';
@@ -27,6 +27,14 @@ assert.equal(nextId(null, [1, 2, '', 5]), 6);
 assert.equal(nextId('10', [1, 2]), 10);
 assert.equal(nextId('3', [7, 'x']), 8);
 assert.equal(nextId(null, []), 1);
+
+// Rule 9: clientIds expire after 30 days; other properties and unreadable values stay.
+{
+  const now = Date.UTC(2026, 11, 31);
+  const day = 86_400_000;
+  const props = { 'cid:old': `expense:5:${now - 31 * day}`, 'cid:fee': `transfer:9:${now - 40 * day}:7`, 'cid:new': `income:2:${now - day}`, 'cid:odd': 'x', 'next:expense': '6' };
+  assert.deepEqual(expiredClientIds(props, now), ['cid:old', 'cid:fee']);
+}
 
 assert.equal(toMonth('Mar 2025'), '2025-03');
 assert.equal(toMonth('dec 2027'), '2027-12');

@@ -46,23 +46,45 @@ type RecentRow = { key: string; title: string; meta: string; amount: string; ton
         <p class="meta" role="status">{{ a }}</p>
       }
 
-      @if (failed().length) {
-        <div class="card sync failed" role="status">
-          <span class="sync-icon"><app-icon name="warn" /></span>
-          <span class="grow lines">
-            <strong>{{ S.sync.failedTitle }}</strong>
-            <span>{{ S.sync.failedText(failed().length) }}</span>
-          </span>
-          <button type="button" class="btn pill small" (click)="store.retryFailed()">{{ S.sync.tryAgain }}</button>
-        </div>
-      } @else if (store.outbox().length) {
-        <div class="card sync waiting" role="status">
-          <span class="sync-icon"><app-icon name="spin" /></span>
-          <span class="grow lines">
-            <strong>{{ S.sync.syncingTitle(store.outbox().length) }}</strong>
-            <span>{{ S.sync.syncingText }}</span>
-          </span>
-        </div>
+      @switch (syncState()) {
+        @case ('offline') {
+          <div class="card sync offline" role="status">
+            <span class="sync-icon"><app-icon name="offline" /></span>
+            <span class="grow lines">
+              <strong>{{ S.sync.offlineTitle }}</strong>
+              <span>{{ S.sync.offlineText(store.outbox().length) }}</span>
+            </span>
+          </div>
+        }
+        @case ('failed') {
+          <div class="card sync failed" role="status">
+            <span class="sync-icon"><app-icon name="warn" /></span>
+            <span class="grow lines">
+              <strong>{{ S.sync.failedTitle }}</strong>
+              <span>{{ S.sync.failedText(store.outbox().length, lastSync()) }}</span>
+            </span>
+            <button type="button" class="btn pill small" (click)="store.retryFailed()">{{ S.sync.tryAgain }}</button>
+          </div>
+        }
+        @case ('syncing') {
+          <div class="card sync waiting" role="status">
+            <span class="sync-icon"><app-icon name="spin" /></span>
+            <span class="grow lines">
+              <strong>{{ S.sync.syncingTitle(store.outbox().length) }}</strong>
+              <span>{{ S.sync.syncingText }}</span>
+            </span>
+          </div>
+        }
+        @case ('waiting') {
+          <div class="card sync waiting" role="status">
+            <span class="sync-icon"><app-icon name="clock" /></span>
+            <span class="grow lines">
+              <strong>{{ S.sync.waitingTitle(store.outbox().length) }}</strong>
+              <span>{{ S.sync.waitingText }}</span>
+            </span>
+            <button type="button" class="btn pill small" (click)="store.sync(true)">{{ S.sync.syncNow }}</button>
+          </div>
+        }
       }
 
       @if (store.welcome()) {
@@ -244,6 +266,13 @@ type RecentRow = { key: string; title: string; meta: string; amount: string; ton
       background: var(--waiting-soft);
       border-color: light-dark(#ebddbf, #4a3d22);
     }
+    .sync.offline {
+      background: var(--segment-track);
+      border-color: var(--control-border);
+    }
+    .offline .sync-icon {
+      color: var(--secondary);
+    }
     .sync.failed {
       background: var(--neg-soft);
       border-color: light-dark(#ebc9bb, #5a3328);
@@ -376,7 +405,18 @@ export class Home {
   protected readonly summaryBusy = computed(() => !!this.store.busy()[`summary:${this.store.month()}`]);
   private readonly list = computed(() => this.store.lists()[this.store.month()]);
   protected readonly listLoaded = computed(() => !!this.list());
-  protected readonly failed = computed(() => this.store.outbox().filter((p) => p.state === 'failed'));
+  /** Which sync card Home shows, if any (build spec, Sync and offline). */
+  protected readonly syncState = computed(() => {
+    const o = this.store.outbox();
+    if (!o.length) return null;
+    if (this.store.offline()) return 'offline';
+    if (o.some((p) => p.state === 'failed')) return 'failed';
+    return o.some((p) => p.state === 'syncing') ? 'syncing' : 'waiting';
+  });
+  protected readonly lastSync = computed(() => {
+    const at = this.store.lastSync();
+    return at ? clock(at) : null;
+  });
   protected readonly walletCount = computed(() => this.store.boot()?.data.wallets.length ?? 0);
 
   /** Shown only when the figures on screen are a cached copy because the last load failed. */

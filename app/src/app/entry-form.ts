@@ -1,4 +1,4 @@
-import { Component, DestroyRef, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
+import { Component, ElementRef, computed, effect, inject, input, signal, untracked, viewChild } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { ApiError } from './api';
 import { Icon } from './icon';
@@ -35,6 +35,9 @@ type Tile = { name: string; emoji: string; money: string; over: boolean; budgete
             <button type="button" role="tab" [attr.aria-selected]="kind() === k" (click)="setKind(k)">{{ S.kinds[k] }}</button>
           }
         </div>
+        @if (offline() && !editing()) {
+          <span class="offline-line" role="status"><app-icon name="offline" />{{ S.entry.offlineLine }}</span>
+        }
       </header>
 
       @if (editing() && !original()) {
@@ -244,6 +247,21 @@ type Tile = { name: string; emoji: string; money: string; over: boolean; budgete
     }
     span.x {
       margin: 0 -0.75rem 0 0;
+    }
+    .offline-line {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.75rem;
+      color: var(--secondary);
+      background: var(--segment-track);
+      border-radius: 0.625rem;
+      padding: 0.5rem 0.625rem;
+    }
+    .offline-line app-icon {
+      flex: none;
+      width: 0.875rem;
+      height: 0.875rem;
     }
     .scroll {
       flex: 1 1 auto;
@@ -587,7 +605,7 @@ export class EntryForm {
   protected readonly feeOpen = signal(false);
   protected readonly error = signal('');
   protected readonly busy = signal(false);
-  protected readonly offline = signal(!navigator.onLine);
+  protected readonly offline = this.store.offline;
   private confirmNegative = false;
   /** Editing keeps the sheet's exact amount (it can hold fractions) unless the person retypes it. */
   private amountTouched = false;
@@ -712,10 +730,6 @@ export class EntryForm {
   });
 
   constructor() {
-    const stop = new AbortController();
-    inject(DestroyRef).onDestroy(() => stop.abort());
-    addEventListener('online', () => this.offline.set(false), { signal: stop.signal });
-    addEventListener('offline', () => this.offline.set(true), { signal: stop.signal });
 
     // Default wallets: the last one used for each kind, then the sheet's order.
     effect(() => {
@@ -869,7 +883,8 @@ export class EntryForm {
     if (!e) {
       this.store.create(k, d); // optimistic: shows as "Not synced" until the sheet confirms
       const what = k === 'transfer' ? `${d.from} → ${d.to}` : k === 'income' ? S.entry.savedInto(d.item!, d.wallet!) : S.entry.savedFrom(d.item!, d.wallet!);
-      this.toast.show({ text: S.entry.saved(rp(Math.abs(d.amount)), what), icon: 'ok' });
+      if (this.offline()) this.toast.show({ text: S.entry.savedOffline(rp(Math.abs(d.amount)), what), icon: 'clock' }, 3400);
+      else this.toast.show({ text: S.entry.saved(rp(Math.abs(d.amount)), what), icon: 'ok' });
       this.store.month.set(d.date.slice(0, 7));
       if (another) {
         this.amountText.set('');

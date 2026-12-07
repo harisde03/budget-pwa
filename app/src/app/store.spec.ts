@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { Api } from './api';
+import { Api, ApiError } from './api';
 import { Entry, Store, UNDO_MS, before } from './store';
 
 describe('Store', () => {
@@ -89,5 +89,70 @@ describe('Store', () => {
     await store.update(e, 'expense', { ...before(e), amount: 2000, item: 'Ngopi' });
     expect(store.lists()['2026-12'].data).toEqual([{ ...e, amount: 2000, item: 'Ngopi' }]);
     vi.restoreAllMocks();
+  });
+
+  describe('offline queue', () => {
+    const settle = () => new Promise((r) => setTimeout(r));
+    const draft = (n: number) => ({ date: '2026-12-07', amount: n, description: `e${n}`, item: 'Makan', wallet: 'Dompet' });
+    afterEach(() => vi.restoreAllMocks());
+
+    it('keeps entries made offline, then sends each once, oldest first, when the connection returns', async () => {
+      const sent: { action: string; amount: number; clientId?: string }[] = [];
+      vi.spyOn(TestBed.inject(Api), 'call').mockImplementation(async (action: string, params: any, opts?: { clientId?: string }) => {
+        if (action.endsWith('.create')) sent.push({ action, amount: params.amount, clientId: opts?.clientId });
+        return action === 'transactions.list' ? { items: [] } : { summary: null };
+      });
+      const store = TestBed.inject(Store);
+      await settle();
+      store.offline.set(true);
+      for (const n of [1, 2, 3]) await store.create('expense', draft(n));
+      expect(sent).toEqual([]);
+      expect(store.outbox().map((p) => p.state)).toEqual(['waiting', 'waiting', 'waiting']);
+      const ids = store.outbox().map((p) => p.clientId).reverse();
+
+      dispatchEvent(new Event('online'));
+      await vi.waitFor(() => expect(store.outbox()).toEqual([]));
+      expect(sent.map((x) => x.amount)).toEqual([1, 2, 3]);
+      expect(sent.map((x) => x.clientId)).toEqual(ids);
+      expect(store.lastSync()).not.toBeNull();
+    });
+
+    it('stops at an unreachable sheet and retries with the same clientId', async () => {
+      const api = TestBed.inject(Api);
+      const call = vi.spyOn(api, 'call').mockRejectedValue(new ApiError('OFFLINE', 'no'));
+      const store = TestBed.inject(Store);
+      await settle();
+      store.offline.set(true);
+      await store.create('expense', draft(1));
+      await store.create('expense', draft(2));
+      store.offline.set(false);
+      await store.sync();
+      expect(call.mock.calls.filter(([a]) => a === 'expense.create')).toHaveLength(1); // stopped after the first
+      expect(store.outbox().map((p) => p.state)).toEqual(['waiting', 'failed']);
+
+      call.mockImplementation(async (action: string) => (action === 'transactions.list' ? { items: [] } : { summary: null }));
+      const first = store.outbox()[1].clientId;
+      await store.retryFailed();
+      expect(store.outbox()).toEqual([]);
+      const creates = call.mock.calls.filter(([a]) => a === 'expense.create');
+      expect(creates[1][2]).toEqual({ clientId: first });
+    });
+
+    it('a delete in flight at reload stays hidden and is sent again; NOT_FOUND means it already went', async () => {
+      const e: Entry = { ref: { tab: 'Transactions', block: 'expense', id: 2210 }, kind: 'expense', ...draft(5) };
+      localStorage.setItem('budget.deleting', JSON.stringify([e]));
+      localStorage.setItem('budget.lists', JSON.stringify({ '2026-12': { data: [e], at: 0 } }));
+      let list: Entry[] = [e];
+      const call = vi.spyOn(TestBed.inject(Api), 'call').mockImplementation(async (action: string) => {
+        if (action === 'expense.delete') throw new ApiError('NOT_FOUND', 'gone');
+        return action === 'transactions.list' ? { items: list } : { summary: null };
+      });
+      list = [];
+      const store = TestBed.inject(Store);
+      expect(store.isHeld(e)).toBe(true);
+      await vi.waitFor(() => expect(JSON.parse(localStorage.getItem('budget.deleting')!)).toEqual([]));
+      expect(call).toHaveBeenCalledWith('expense.delete', { ref: e.ref, before: before(e) });
+      expect(store.lists()['2026-12'].data).toEqual([]);
+    });
   });
 });

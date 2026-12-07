@@ -2,6 +2,7 @@ import { Injectable, effect, inject, signal } from '@angular/core';
 import { Api, ApiError } from './api';
 import { thisMonth } from './money';
 import { S } from './strings';
+import { Toast } from './ui';
 
 export type Kind = 'expense' | 'income' | 'transfer';
 export type Wallet = { name: string; group: string; color: string; opening: number; broker: boolean };
@@ -26,8 +27,8 @@ export type Summary = {
 export type Draft = { date: string; amount: number; description: string; item?: string; wallet?: string; from?: string; to?: string; fee?: number };
 export type Ref = { tab: 'Transactions'; block: Kind; id: number };
 export type Entry = Draft & { ref: Ref; kind: Kind };
-/** A save on its way to the sheet. Milestone 4 turns this into the offline queue. */
-export type Pending = { clientId: string; kind: Kind; draft: Draft; state: 'syncing' | 'failed'; error?: string };
+/** A new entry in the offline queue: waiting to be sent, being sent, or refused / unreachable (Retry). */
+export type Pending = { clientId: string; kind: Kind; draft: Draft; state: 'waiting' | 'syncing' | 'failed'; error?: string };
 type Stamped<T> = { data: T; at: number };
 
 export const SELISIH = 'Selisih saldo';
@@ -35,6 +36,26 @@ const FRESH_MS = 60_000;
 /** Delete waits this long on the phone so Undo can cancel it before anything is sent. */
 export const UNDO_MS = 4_000;
 const refKey = (r: Ref) => `${r.block}:${r.id}`;
+/** Errors that say nothing about the entry itself: the sheet was out of reach, so try again later. */
+const UNREACHABLE = new Set(['OFFLINE', 'TIMEOUT', 'BUSY', 'BAD_RESPONSE']);
+const message = (e: unknown) => (e instanceof ApiError ? e.message : S.errors['generic']);
+
+/** The outbox lives in IndexedDB (PLAN, Offline queue), as one record. Without IndexedDB (tests) it is kept in memory only. */
+function idb<T>(mode: IDBTransactionMode, fn: (s: IDBObjectStore) => IDBRequest): Promise<T | undefined> {
+  if (typeof indexedDB === 'undefined') return Promise.resolve(undefined);
+  return new Promise((resolve, reject) => {
+    const open = indexedDB.open('budget', 1);
+    open.onupgradeneeded = () => open.result.createObjectStore('kv');
+    open.onerror = () => reject(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const req = fn(db.transaction('kv', mode).objectStore('kv'));
+      req.onsuccess = () => resolve(req.result as T);
+      req.onerror = () => reject(req.error);
+      req.transaction!.oncomplete = req.transaction!.onerror = () => db.close();
+    };
+  });
+}
 
 function read<T>(key: string, fallback: T): T {
   try {
@@ -59,12 +80,26 @@ function write(key: string, value: unknown) {
 @Injectable({ providedIn: 'root' })
 export class Store {
   private readonly api = inject(Api);
+  private readonly toast = inject(Toast);
 
   readonly month = signal(thisMonth());
   readonly boot = signal<Stamped<Boot> | null>(read('budget.boot', null));
   readonly summaries = signal<Record<string, Stamped<Summary>>>(read('budget.summaries', {}));
   readonly lists = signal<Record<string, Stamped<Entry[]>>>(read('budget.lists', {}));
+  /** The offline queue, newest first. Read from IndexedDB at start-up; written back on every change once read. */
   readonly outbox = signal<Pending[]>([]);
+  private readonly outboxRead = signal(false);
+  private saving = Promise.resolve();
+  private syncing = false;
+  readonly offline = signal(!navigator.onLine);
+  /** When the queue last reached the sheet, for "Last synced 07:12". */
+  readonly lastSync = signal<number | null>(read('budget.lastSync', null));
+  /**
+   * Deletes sent but not yet confirmed. Kept on the phone so a reload mid-delete neither shows the row again
+   * nor forgets the call: it is sent again on open (an ID is never reused, so NOT_FOUND means it is gone).
+   */
+  private readonly deleting = signal<Entry[]>(read('budget.deleting', []));
+  private readonly inFlight = new Set<string>();
   /** In-flight reads, by key ("summary:2026-12", "list:2026-12", "boot"), and the last error per key. */
   readonly busy = signal<Record<string, boolean>>({});
   readonly errors = signal<Record<string, string>>({});
@@ -83,6 +118,37 @@ export class Store {
     effect(() => write('budget.recent', this.recent()));
     effect(() => write('budget.hide', this.hideAmounts()));
     effect(() => write('budget.welcome', this.welcome()));
+    effect(() => write('budget.lastSync', this.lastSync()));
+    effect(() => write('budget.deleting', this.deleting()));
+    effect(() => {
+      const o = this.outbox();
+      if (!this.outboxRead()) return; // never overwrite the stored queue with the empty start value
+      const stored = o.map((p) => (p.state === 'syncing' ? { ...p, state: 'waiting' as const } : p));
+      this.saving = this.saving.then(() => idb('readwrite', (s) => s.put(stored, 'outbox'))).then(
+        () => {},
+        () => {},
+      );
+    });
+    addEventListener('online', () => {
+      this.offline.set(false);
+      this.resume();
+    });
+    addEventListener('offline', () => this.offline.set(true));
+    void this.open();
+  }
+
+  /** App open: bring back the stored queue (behind anything added meanwhile), then send it. */
+  private async open() {
+    const stored = (await idb<Pending[]>('readonly', (s) => s.get('outbox')).catch(() => undefined)) ?? [];
+    this.outbox.update((o) => [...o, ...stored.filter((p) => !o.some((x) => x.clientId === p.clientId))]);
+    this.outboxRead.set(true);
+    this.resume();
+  }
+
+  /** On open and on reconnect: retry everything that is left. */
+  private resume() {
+    void this.retryFailed(true);
+    for (const e of this.deleting()) this.sendDelete(e).catch((err) => this.toast.show({ text: message(err) }, 5000));
   }
 
   // ---- reads ---------------------------------------------------------------
@@ -152,39 +218,62 @@ export class Store {
 
   // ---- writes --------------------------------------------------------------
 
-  /** Optimistic: the entry shows at once as "syncing", then confirms or stays as "failed" with Retry. */
+  /** Queued first, shown at once as "Not synced"; sent right away when online, otherwise on reconnect or the next open. */
   create(kind: Kind, draft: Draft) {
-    const p: Pending = { clientId: crypto.randomUUID(), kind, draft, state: 'syncing' };
+    const p: Pending = { clientId: crypto.randomUUID(), kind, draft, state: 'waiting' };
     this.outbox.update((o) => [p, ...o]);
     this.remember(kind, draft);
     this.welcome.set(false);
-    return this.send(p);
+    return this.sync();
   }
 
+  /** Same clientId every time: the server never applies an entry twice (rule 9). */
   retry(clientId: string) {
-    const p = this.outbox().find((x) => x.clientId === clientId);
-    if (p) return this.send(p); // same clientId: the server never applies it twice
-    return Promise.resolve();
+    this.setPending(clientId, { state: 'waiting' });
+    return this.sync();
   }
 
-  retryFailed() {
-    return Promise.all(this.outbox().filter((p) => p.state === 'failed').map((p) => this.send(p)));
+  retryFailed(announce = true) {
+    this.outbox.update((o) => o.map((p) => (p.state === 'failed' ? { ...p, state: 'waiting' } : p)));
+    return this.sync(announce);
   }
 
   discard(clientId: string) {
     this.outbox.update((o) => o.filter((x) => x.clientId !== clientId));
   }
 
-  private async send(p: Pending) {
-    this.setPending(p.clientId, { state: 'syncing', error: undefined });
+  /**
+   * Send waiting entries oldest first, one call at a time (PLAN, Offline queue). A refused entry (VALIDATION)
+   * is marked failed and the rest go on; anything else means the sheet is out of reach, so the run stops there.
+   * announce: say "N entries sent" at the end (Sync now, reconnect, open), not after an ordinary save.
+   */
+  async sync(announce = false) {
+    if (this.syncing || this.offline() || !this.outboxRead()) return;
+    this.syncing = true;
+    let sent = 0;
     try {
-      const r = await this.api.call<{ summary: Summary | null }>(`${p.kind}.create`, p.draft, { clientId: p.clientId });
-      this.putSummary(r.summary);
-      await this.loadList(p.draft.date.slice(0, 7));
-      this.discard(p.clientId);
-    } catch (e) {
-      this.setPending(p.clientId, { state: 'failed', error: e instanceof ApiError ? e.message : S.errors['generic'] });
+      for (let p = this.oldestWaiting(); p; p = this.oldestWaiting()) {
+        this.setPending(p.clientId, { state: 'syncing', error: undefined });
+        try {
+          const r = await this.api.call<{ summary: Summary | null }>(`${p.kind}.create`, p.draft, { clientId: p.clientId });
+          this.putSummary(r.summary);
+          await this.loadList(p.draft.date.slice(0, 7));
+          this.discard(p.clientId);
+          this.lastSync.set(Date.now());
+          sent++;
+        } catch (e) {
+          this.setPending(p.clientId, { state: 'failed', error: message(e) });
+          if (!(e instanceof ApiError && e.code === 'VALIDATION')) break;
+        }
+      }
+    } finally {
+      this.syncing = false;
     }
+    if (announce && sent) this.toast.show({ text: S.sync.sent(sent), icon: 'ok' });
+  }
+
+  private oldestWaiting() {
+    return [...this.outbox()].reverse().find((p) => p.state === 'waiting');
   }
 
   private setPending(clientId: string, patch: Partial<Pending>) {
@@ -250,9 +339,9 @@ export class Store {
       });
     const timer = setTimeout(async () => {
       try {
-        await this.remove(entry);
+        await this.sendDelete(entry);
       } catch (e) {
-        onError(e instanceof ApiError ? e.message : S.errors['generic']);
+        onError(message(e));
       } finally {
         release();
       }
@@ -264,18 +353,39 @@ export class Store {
   }
 
   isHeld(e: Entry) {
-    return this.held().has(refKey(e.ref));
+    const k = refKey(e.ref);
+    return this.held().has(k) || this.deleting().some((d) => refKey(d.ref) === k);
   }
 
-  private async remove(entry: Entry) {
+  /**
+   * The delete call. The entry stays in `deleting` (hidden, stored) until the sheet answers; if the sheet was
+   * out of reach it stays there and is sent again on reconnect or open, without an error.
+   */
+  private async sendDelete(entry: Entry) {
+    const key = refKey(entry.ref);
+    if (this.inFlight.has(key)) return;
+    this.inFlight.add(key);
+    this.deleting.update((d) => (d.some((x) => refKey(x.ref) === key) ? d : [...d, entry]));
     const month = entry.date.slice(0, 7);
+    const forget = () => this.deleting.update((d) => d.filter((x) => refKey(x.ref) !== key));
     try {
       const r = await this.api.call<{ summary: Summary | null }>(`${entry.kind}.delete`, { ref: entry.ref, before: before(entry) });
       this.putSummary(r.summary);
-      this.lists.update((l) => (l[month] ? { ...l, [month]: { ...l[month], data: l[month].data.filter((x) => x !== entry) } } : l));
+    } catch (e) {
+      const code = e instanceof ApiError ? e.code : '';
+      if (UNREACHABLE.has(code)) return; // stays hidden and stored; sent again on reconnect or open
+      if (code !== 'NOT_FOUND') {
+        forget(); // refused (CONFLICT…): the row shows again, as the sheet now has it
+        void this.loadList(month);
+        throw e;
+      }
+      // NOT_FOUND: already gone (sent before a reload, or deleted in the sheet); IDs are never reused.
     } finally {
-      await this.loadList(month);
+      this.inFlight.delete(key);
     }
+    this.lists.update((l) => (l[month] ? { ...l, [month]: { ...l[month], data: l[month].data.filter((x) => refKey(x.ref) !== key) } } : l));
+    forget();
+    await this.loadList(month);
   }
 
   // ---- recent choices first ------------------------------------------------

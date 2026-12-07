@@ -50,8 +50,28 @@ export function setupIds() {
       return `${t}: numbered ${numbered}, next:${COUNTERS[t]} = ${PropertiesService.getScriptProperties().getProperty(`next:${COUNTERS[t]}`)}`;
     }),
   );
+  // Rule 9: forget clientIds after 30 days. Installing needs the trigger scope, so it lives here, in a step Haris runs.
+  if (!ScriptApp.getProjectTriggers().some((t) => t.getHandlerFunction() === 'cleanClientIds')) {
+    ScriptApp.newTrigger('cleanClientIds').timeBased().everyDays(1).atHour(3).create();
+    report.push('daily cleanClientIds trigger installed');
+  }
   console.log(report.join('\n'));
   return report;
+}
+
+const CID_MAX_AGE_MS = 30 * 86_400_000;
+
+/** Pure rule 9: the cid: keys whose value (`block:id:savedAt[:feeId]`) is older than 30 days. */
+export function expiredClientIds(props: Record<string, string>, now: number): string[] {
+  return Object.keys(props).filter((k) => k.startsWith('cid:') && now - Number(props[k].split(':')[2]) > CID_MAX_AGE_MS);
+}
+
+/** Daily trigger. No lock: a 30-day-old clientId is never in flight. */
+export function cleanClientIds() {
+  const props = PropertiesService.getScriptProperties();
+  const old = expiredClientIds(props.getProperties(), Date.now());
+  old.forEach((k) => props.deleteProperty(k));
+  console.log(`removed ${old.length} clientIds`);
 }
 
 /** Simple trigger (no install needed): numbers hand-typed rows in the edited range. */

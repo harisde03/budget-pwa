@@ -1,5 +1,5 @@
 import { NgTemplateOutlet } from '@angular/common';
-import { Component, DestroyRef, computed, effect, inject, input, signal, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, signal, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Icon } from './icon';
 import { dayTitle, fullDate, grouped, monthTitle, rp, signed } from './money';
@@ -506,7 +506,7 @@ export class Activity {
   protected readonly q = signal('');
   protected readonly monthOpen = signal(false);
   protected readonly sheet = signal<'type' | 'wallet' | 'cat' | 'confirm' | null>(null);
-  protected readonly offline = signal(!navigator.onLine);
+  protected readonly offline = this.store.offline;
 
   protected readonly title = computed(() => monthTitle(this.store.month()));
   private readonly stamped = computed(() => this.store.lists()[this.store.month()]);
@@ -614,10 +614,6 @@ export class Activity {
   });
 
   constructor() {
-    const stop = new AbortController();
-    inject(DestroyRef).onDestroy(() => stop.abort());
-    addEventListener('online', () => this.offline.set(false), { signal: stop.signal });
-    addEventListener('offline', () => this.offline.set(true), { signal: stop.signal });
     // untracked: see Home; the load's busy/error signals must not re-trigger this effect.
     effect(() => {
       const m = this.store.month();
