@@ -128,6 +128,8 @@ export const S = {
     notPlanned: (k: number) => `Not planned this month · ${k}`,
     tapToPlan: 'Tap to plan',
     nothingPlanned: 'nothing planned',
+    overUnplanned: 'over plan · nothing planned',
+    receivedUnplanned: 'received · not planned',
     showAll: (k: number) => `Show all ${k}`,
     showFewer: 'Show fewer',
     copyTo: (prev: string) => `Copy ${prev}’s plan to this month`,

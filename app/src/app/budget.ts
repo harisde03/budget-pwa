@@ -9,6 +9,8 @@ import { MonthSheet, Sheet, Toast } from './ui';
 type Kind = 'expense' | 'income';
 type Row = { name: string; emoji: string; category: string; f?: ItemFigures };
 
+const plannedCount = (figs: ItemFigures[] | undefined) => (figs ?? []).filter((f) => f.planned).length;
+
 /** Budget: the month's plan as Summary computes it; planned amounts are edited one Budget cell at a time. */
 @Component({
   selector: 'app-budget',
@@ -37,8 +39,8 @@ type Row = { name: string; emoji: string; category: string; f?: ItemFigures };
         @if (prevSum(); as p) {
           <div class="reference">
             <span class="label">{{ S.budget.reference(prevTitle()) }}</span>
-            <span class="line"><span>{{ S.budget.refExpenses(p.expenseItems?.length ?? 0) }}</span><span>{{ rp(p.expenseTotal?.planned) }}</span></span>
-            <span class="line"><span>{{ S.budget.refIncome(p.incomeItems?.length ?? 0) }}</span><span>{{ rp(p.incomeTotal?.planned) }}</span></span>
+            <span class="line"><span>{{ S.budget.refExpenses(plannedCount(p.expenseItems)) }}</span><span>{{ rp(p.expenseTotal?.planned) }}</span></span>
+            <span class="line"><span>{{ S.budget.refIncome(plannedCount(p.incomeItems)) }}</span><span>{{ rp(p.incomeTotal?.planned) }}</span></span>
           </div>
         }
       } @else {
@@ -97,7 +99,14 @@ type Row = { name: string; emoji: string; category: string; f?: ItemFigures };
                 <button type="button" class="row" aria-haspopup="dialog" (click)="open(r)">
                   <span class="badge dim" aria-hidden="true">{{ r.emoji }}</span>
                   <span class="lines"><span class="muted">{{ r.name }}</span><span class="meta">{{ r.category }}</span></span>
-                  <span class="lines end"><span class="meta">{{ S.budget.nothingPlanned }}</span></span>
+                  <span class="lines end">
+                    @if (r.f?.actual) {
+                      <span [class.neg]="over(r)">{{ rp(r.f.actual) }}</span>
+                      <span class="meta" [class.neg]="over(r)">{{ kind() === 'expense' ? S.budget.overUnplanned : S.budget.receivedUnplanned }}</span>
+                    } @else {
+                      <span class="meta">{{ S.budget.nothingPlanned }}</span>
+                    }
+                  </span>
                 </button>
               }
               @if (unplanned().length > FEW) {
@@ -132,8 +141,9 @@ type Row = { name: string; emoji: string; category: string; f?: ItemFigures };
           </span>
           @if (!e.f?.planned) {
             <p class="note label">{{ S.budget.unplannedNote(title()) }}</p>
-          } @else {
-            <span class="line"><span class="muted">{{ S.budget.actualSoFar }}</span><span [class.neg]="over(e)">{{ rp(e.f!.actual) }}</span></span>
+          }
+          @if (e.f) {
+            <span class="line"><span class="muted">{{ S.budget.actualSoFar }}</span><span [class.neg]="over(e)">{{ rp(e.f.actual) }}</span></span>
           }
           <label class="amount-box">
             <span class="label">{{ S.budget.planned }}</span>
@@ -377,11 +387,12 @@ export class Budget {
   protected readonly sum = computed(() => this.store.summaries()[this.store.month()]?.data);
   protected readonly prevSum = computed(() => this.store.summaries()[this.prev()]?.data);
   protected readonly error = computed(() => this.store.errors()[`summary:${this.store.month()}`]);
-  /** Summary lists only the items planned this month, so no rows on either side means no plan. */
+  /** Summary lists planned items plus unplanned ones with spending; no planned amount on either side means no plan. */
   protected readonly empty = computed(() => {
     const s = this.sum();
-    return !!s && !this.byHand() && !s.expenseItems?.length && !s.incomeItems?.length;
+    return !!s && !this.byHand() && !plannedCount(s.expenseItems) && !plannedCount(s.incomeItems);
   });
+  protected readonly plannedCount = plannedCount;
   /** The month before must be on the Budget tab too. */
   protected readonly canCopy = computed(() => {
     const first = this.store.boot()?.data.months[0];
@@ -401,10 +412,11 @@ export class Budget {
   /** Every other item of the Budget tab, in its order, Selisih saldo last. */
   protected readonly unplanned = computed<Row[]>(() => {
     const done = new Set(this.planned().map((r) => r.name));
+    const figs = new Map(((this.kind() === 'expense' ? this.sum()?.expenseItems : this.sum()?.incomeItems) ?? []).map((f) => [f.name, f]));
     return this.bootItems()
       .filter((i) => !done.has(i.name))
       .sort((a, b) => Number(a.name === SELISIH) - Number(b.name === SELISIH))
-      .map((i) => ({ name: i.name, category: i.category, emoji: i.emoji ?? '•' }));
+      .map((i) => ({ name: i.name, category: i.category, emoji: i.emoji ?? '•', f: figs.get(i.name) }));
   });
   protected readonly shownUnplanned = computed(() => (this.showAll() ? this.unplanned() : this.unplanned().slice(0, this.FEW)));
 
