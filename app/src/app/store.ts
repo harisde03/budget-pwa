@@ -205,18 +205,34 @@ export class Store {
           after,
         });
         this.putSummary(r.summary);
+        this.patchLists(entry, { ...entry, ...after });
       } else {
         const created = await this.api.call<{ summary: Summary | null }>(`${kind}.create`, after, { clientId: crypto.randomUUID() });
         this.putSummary(created.summary);
         const r = await this.api.call<{ summary: Summary | null }>(`${entry.kind}.delete`, { ref: entry.ref, before: before(entry) });
         this.putSummary(r.summary);
+        this.patchLists(entry, null);
       }
       this.remember(kind, after);
     } finally {
-      // Success or CONFLICT alike: show the sheet's rows as they are now.
-      await Promise.all([...months].map((m) => this.loadList(m)));
-      for (const m of months) if (m !== after.date.slice(0, 7)) await this.loadSummary(m);
+      // Success or CONFLICT alike: refresh in the background (the write already returned its summary), so Edit closes at once.
+      for (const m of months) {
+        void this.loadList(m);
+        if (m !== after.date.slice(0, 7)) void this.loadSummary(m);
+      }
     }
+  }
+
+  /** Swap old for next in the cached lists right away (null drops it); the background reload then settles order and ids. */
+  private patchLists(old: Entry, next: Entry | null) {
+    const from = old.date.slice(0, 7);
+    const to = next?.date.slice(0, 7);
+    this.lists.update((l) => {
+      const out = { ...l };
+      if (out[from]) out[from] = { ...out[from], data: out[from].data.filter((x) => refKey(x.ref) !== refKey(old.ref)) };
+      if (next && to && out[to]) out[to] = { ...out[to], data: [next, ...out[to].data] };
+      return out;
+    });
   }
 
   /**

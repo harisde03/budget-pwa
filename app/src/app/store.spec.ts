@@ -70,4 +70,24 @@ describe('Store', () => {
       expect(store.isHeld(e)).toBe(false);
     });
   });
+
+  it('finishes an edit without waiting for the list reload, and shows the new values at once', async () => {
+    const e: Entry = {
+      ref: { tab: 'Transactions', block: 'expense', id: 2206 },
+      kind: 'expense',
+      date: '2026-12-07',
+      amount: 1234,
+      description: 'test',
+      item: 'Makan',
+      wallet: 'Dompet',
+    };
+    const store = TestBed.inject(Store);
+    store.lists.set({ '2026-12': { data: [e], at: Date.now() } });
+    vi.spyOn(TestBed.inject(Api), 'call').mockImplementation((action: string) =>
+      action === 'transactions.list' ? new Promise(() => {}) : Promise.resolve({ summary: null }),
+    );
+    await store.update(e, 'expense', { ...before(e), amount: 2000, item: 'Ngopi' });
+    expect(store.lists()['2026-12'].data).toEqual([{ ...e, amount: 2000, item: 'Ngopi' }]);
+    vi.restoreAllMocks();
+  });
 });
