@@ -254,6 +254,10 @@ type Tile = { name: string; emoji: string; money: string; over: boolean; budgete
       flex-direction: column;
       gap: 1rem;
     }
+    /* Keep natural heights and let .scroll scroll; flex would otherwise squash cards on short screens. */
+    .scroll > * {
+      flex-shrink: 0;
+    }
     .group {
       display: flex;
       flex-direction: column;
@@ -351,7 +355,7 @@ type Tile = { name: string; emoji: string; money: string; over: boolean; budgete
     .side {
       flex: 1;
       min-width: 0;
-      height: 8.25rem;
+      aspect-ratio: 1;
       border-radius: 1rem;
       border: 1px solid var(--control-border);
       background: var(--surface);

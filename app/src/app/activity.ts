@@ -186,16 +186,16 @@ const keyOf = (e: Entry) => `${e.ref.block}-${e.ref.id}`;
       @if (selected(); as e) {
         <div class="detail">
           <span class="label">{{ S.kinds[e.kind] }} · #{{ e.ref.id }}</span>
-          <strong class="big" [class.pos]="tone(e) === 'pos'">{{ bigAmount(e) }}</strong>
+          <strong class="hero" [class.pos]="tone(e) === 'pos'">{{ bigAmount(e) }}</strong>
           <span class="desc">{{ entryTitle(e) }}</span>
         </div>
         <dl class="fields">
           @if (e.kind === 'transfer') {
-            <div><dt>{{ S.activity.from }}</dt><dd>{{ e.from }}</dd></div>
-            <div><dt>{{ S.activity.to }}</dt><dd>{{ e.to }}</dd></div>
+            <div><dt>{{ S.activity.from }}</dt><dd><app-wallet [name]="e.from!" style="--size: 1.5rem" />{{ e.from }}</dd></div>
+            <div><dt>{{ S.activity.to }}</dt><dd><app-wallet [name]="e.to!" style="--size: 1.5rem" />{{ e.to }}</dd></div>
           } @else {
-            <div><dt>{{ S.activity.item }}</dt><dd>{{ e.item }}</dd></div>
-            <div><dt>{{ e.kind === 'income' ? S.activity.into : S.activity.from }}</dt><dd>{{ e.wallet }}</dd></div>
+            <div><dt>{{ S.activity.item }}</dt><dd><span class="emoji" aria-hidden="true">{{ itemInfo().get(e.kind + ':' + e.item)?.emoji ?? '•' }}</span>{{ e.item }}</dd></div>
+            <div><dt>{{ e.kind === 'income' ? S.activity.into : S.activity.from }}</dt><dd><app-wallet [name]="e.wallet!" style="--size: 1.5rem" />{{ e.wallet }}</dd></div>
           }
           <div><dt>{{ S.activity.date }}</dt><dd>{{ fullDate(e.date) }}</dd></div>
         </dl>
@@ -430,7 +430,7 @@ const keyOf = (e: Entry) => `${e.ref.block}-${e.ref.id}`;
       gap: 0.25rem;
       padding-bottom: 1rem;
     }
-    .big {
+    .hero {
       font-size: 1.625rem;
       font-weight: 600;
       letter-spacing: -0.015em;
@@ -453,6 +453,18 @@ const keyOf = (e: Entry) => `${e.ref.block}-${e.ref.id}`;
     }
     .fields dd {
       margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .fields .emoji {
+      width: 1.5rem;
+      height: 1.5rem;
+      border-radius: 50%;
+      background: var(--paper);
+      display: grid;
+      place-items: center;
+      font-size: 0.8125rem;
     }
     .two {
       display: grid;
@@ -508,7 +520,7 @@ export class Activity {
   });
 
   /** item → category and emoji, per kind (Selisih saldo is both an expense and an income item). */
-  private readonly itemInfo = computed(() => {
+  protected readonly itemInfo = computed(() => {
     const m = new Map<string, { category: string; emoji: string }>();
     for (const [k, list] of [['expense', this.boot()?.expenseItems], ['income', this.boot()?.incomeItems]] as const)
       for (const i of list ?? []) m.set(`${k}:${i.name}`, { category: i.category, emoji: i.emoji ?? '•' });
