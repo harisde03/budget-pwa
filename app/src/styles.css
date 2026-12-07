@@ -1,31 +1,36 @@
-/* Uang Kertas: note-paper ground, Rp100.000 maroon band, ink tab bar. See .impeccable/surfaces for the direction. */
+/*
+ * Uang Kertas, quiet: the note's maroon band and its rosette, on soft paper. Weight 400-600, hairlines,
+ * soft tinted panels, icons as anchors. See DESIGN.md and .impeccable/surfaces for the direction.
+ */
 :root {
   color-scheme: light dark;
   --measure: 36rem;
-  --bar-h: 4rem;
+  --bar-h: 4.25rem;
+  --radius: 0.875rem;
+  --radius-sm: 0.625rem;
 
-  --paper: light-dark(#f3efe4, #15181a);
-  --ink: light-dark(#1d2321, #ece6d6);
-  --muted: light-dark(#5f5a4b, #a8a28f);
-  --rule: light-dark(#d6cdb6, #30363a);
-  --rule-strong: light-dark(#1d2321, #ece6d6);
+  --paper: light-dark(#f4f1e9, #161819);
+  --panel: light-dark(#fbf9f4, #1f2224);
+  --ink: light-dark(#2b2f2d, #e6e1d4);
+  --muted: light-dark(#6b665a, #a29d8c);
+  --faint: light-dark(#8f8a7c, #7d796d);
+  --rule: light-dark(#e7e1d3, #2a2e30);
+  --line: light-dark(#cdc5b1, #3c4245);
+  --tint: light-dark(rgb(43 47 45 / 0.055), rgb(230 225 212 / 0.07));
 
-  --note: light-dark(#7b2d3b, #5e2232);
+  --note: light-dark(#7d3743, #57232e);
   --on-note: #f6f1e4;
-  --note-mark: light-dark(#c45a6c, #c96a7b);
-  --press: light-dark(#7b2d3b, #9a3d4e);
-  --press-hover: light-dark(#682532, #a94a5b);
+  --press: light-dark(#7d3743, #94414f);
+  --press-hover: light-dark(#6c2e39, #a24c5a);
   --on-press: #fbf6ea;
-  --link: light-dark(#7b2d3b, #e29aa6);
+  --link: light-dark(#7d3743, #e0a1ab);
+  --accent-soft: light-dark(rgb(125 55 67 / 0.1), rgb(224 161 171 / 0.14));
 
-  /* One ink in both schemes: it is also the manifest theme_color, which Android paints under the tab bar. */
-  --bar: #1d2321;
-  --on-bar: #f3efe4;
-  --on-bar-muted: #a9a492;
-  --bar-rule: light-dark(transparent, #2c3236);
+  /* The tab bar is the panel surface; the manifest theme_color matches its light value. */
+  --bar: var(--panel);
 
-  --neg: light-dark(#a8261f, #f08a80);
-  --pos: light-dark(#2c6a45, #84c99d);
+  --neg: light-dark(#a9463c, #e8958d);
+  --pos: light-dark(#3b7554, #8cc6a2);
 }
 
 :root[data-theme='light'] {
@@ -60,7 +65,7 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--note) 28%, transparent);
+  background: color-mix(in srgb, var(--note) 22%, transparent);
 }
 
 :focus-visible {
@@ -74,15 +79,15 @@ a {
 }
 
 h2 {
-  font-size: 1.125rem;
-  font-weight: 800;
-  margin: 0 0 0.5rem;
+  margin: 0 0 0.625rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
 
 .page {
   max-width: var(--measure);
   margin: 0 auto;
-  padding: 1.25rem;
+  padding: 1.25rem 1rem;
 }
 
 .muted {
@@ -92,9 +97,11 @@ h2 {
 .lede {
   margin: 0 0 1.5rem;
   max-width: 60ch;
+  color: var(--muted);
 }
 
-/* Forms */
+/* ---- Forms --------------------------------------------------------------------------------------- */
+
 form {
   display: grid;
   gap: 1.25rem;
@@ -102,59 +109,91 @@ form {
 
 .field {
   display: grid;
-  gap: 0.375rem;
+  gap: 0.25rem;
 }
 
 label {
-  font-size: 0.8125rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--muted);
 }
 
 input,
-button {
+button,
+select {
   font: inherit;
   color: inherit;
 }
 
+/* Writing lines: a soft rule under the value, the link colour on focus. */
 input[type='url'],
 input[type='password'],
-input[type='text'] {
+input[type='text'],
+input[type='date'],
+select {
   width: 100%;
-  min-height: 3.25rem;
+  min-height: 3rem;
   padding: 0 0.125rem;
   border: 0;
-  border-bottom: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--line);
   border-radius: 0;
-  background: transparent;
-  transition: box-shadow 150ms ease-out;
+  background-color: transparent;
+  color: var(--ink);
+  transition:
+    border-color 160ms ease-out,
+    box-shadow 160ms ease-out;
 }
 
-/* A ruled writing line: focus thickens the rule in the link colour. */
-input:focus-visible {
+input:focus-visible,
+select:focus-visible {
   outline: none;
   border-bottom-color: var(--link);
   box-shadow: 0 1px 0 var(--link);
+}
+
+select {
+  padding-right: 1.75rem;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238f8a7c' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 10l5 5 5-5'/%3E%3C/svg%3E")
+    no-repeat right 0.125rem center / 1.125rem;
+  appearance: none;
+}
+
+select option {
+  background: var(--panel);
+  color: var(--ink);
+}
+
+[aria-invalid='true'] {
+  border-bottom-color: var(--neg) !important;
 }
 
 small {
   font-size: 0.8125rem;
 }
 
+small.error {
+  font-weight: 500;
+}
+
 button {
   cursor: pointer;
 }
 
-button.primary {
+button.primary,
+button.secondary {
   min-height: 3.25rem;
+  border-radius: var(--radius);
+  font-weight: 600;
+  transition:
+    background-color 160ms ease-out,
+    border-color 160ms ease-out;
+}
+
+button.primary {
   border: 0;
-  border-radius: 0.25rem;
   background: var(--press);
   color: var(--on-press);
-  font-weight: 800;
-  letter-spacing: 0.01em;
-  transition: background-color 150ms ease-out;
 }
 
 button.primary:hover {
@@ -163,7 +202,17 @@ button.primary:hover {
 
 button.primary:disabled {
   cursor: progress;
-  opacity: 0.7;
+  opacity: 0.65;
+}
+
+button.secondary {
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--ink);
+}
+
+button.secondary:hover {
+  background: var(--tint);
 }
 
 button.text {
@@ -171,9 +220,10 @@ button.text {
   padding: 0;
   border: 0;
   background: none;
-  font-weight: 600;
+  font-weight: 500;
   text-decoration: underline;
-  text-underline-offset: 0.2em;
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.25em;
 }
 
 .danger,
@@ -185,134 +235,6 @@ button.text {
   color: var(--pos);
 }
 
-.status {
-  min-height: 1.5rem;
-  margin: 1rem 0;
-  font-weight: 600;
-}
-
-.status:empty {
-  margin: 0;
-}
-
-/* Ruled rows: lists are rules on paper, never cards. */
-.rows {
-  display: grid;
-  border-top: 2px solid var(--rule-strong);
-  margin-bottom: 2rem;
-}
-
-.rows a {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  min-height: 3.5rem;
-  border-bottom: 1px solid var(--rule);
-  color: var(--ink);
-  font-weight: 600;
-  text-decoration: none;
-}
-
-.rows a app-icon {
-  color: var(--muted);
-}
-
-.rows a:hover app-icon {
-  color: var(--ink);
-}
-
-/* Segmented control: native radios, drawn as one ruled strip. */
-.segmented {
-  border: 0;
-  margin: 0;
-  padding: 0;
-}
-
-.segmented legend {
-  font-size: 1.125rem;
-  font-weight: 800;
-  margin-bottom: 0.75rem;
-  padding: 0;
-}
-
-.segmented .options {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  border: 1px solid var(--rule-strong);
-  border-radius: 0.25rem;
-  overflow: hidden;
-}
-
-.segmented label {
-  position: relative;
-  display: grid;
-  place-items: center;
-  min-height: 3rem;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  cursor: pointer;
-}
-
-.segmented label + label {
-  border-left: 1px solid var(--rule-strong);
-}
-
-.segmented input {
-  position: absolute;
-  opacity: 0;
-  inset: 0;
-  margin: 0;
-  cursor: pointer;
-}
-
-.segmented label:has(input:checked) {
-  background: var(--ink);
-  color: var(--paper);
-  font-weight: 800;
-}
-
-.segmented label:has(input:focus-visible) {
-  outline: 2px solid var(--link);
-  outline-offset: -4px;
-}
-
-.hint {
-  margin: 0.5rem 0 0;
-  font-size: 0.875rem;
-}
-
-/* ---- Milestone 3: figures, ledgers, selects ---------------------------------------------------- */
-
-/* The band's value: the screen's key figure at note-value scale. */
-.note-figure {
-  display: grid;
-  justify-items: end;
-  text-align: right;
-}
-
-.note-figure span {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  opacity: 0.85;
-}
-
-.note-figure strong {
-  font-size: clamp(2.25rem, 10vw, 3rem);
-  font-weight: 900;
-  line-height: 1;
-  letter-spacing: -0.03em;
-}
-
-.sync {
-  margin: 0 0 1rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
-}
-
 .pos {
   color: var(--pos);
 }
@@ -321,73 +243,192 @@ button.text {
   color: var(--neg);
 }
 
-/* Start · Expected · Saved: one ruled strip of three figures. */
-.trio {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
+.status {
+  min-height: 1.5rem;
+  margin: 0.25rem 0;
+  font-size: 0.9375rem;
+}
+
+.status:empty {
   margin: 0;
-  border-top: 2px solid var(--rule-strong);
-  border-bottom: 1px solid var(--rule);
 }
 
-.trio div {
-  padding: 0.75rem 0;
-}
-
-.trio div + div {
-  padding-left: 0.625rem;
-  border-left: 1px solid var(--rule);
-}
-
-.trio dt,
-.pairs dt {
-  font-size: 0.75rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+.sync {
+  margin: 0 0 1rem;
+  font-size: 0.8125rem;
   color: var(--muted);
 }
 
-.pairs dt {
+/* ---- Segmented control: native radios, a soft track with the chosen option lifted ---------------- */
+
+.segmented {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.segmented legend {
+  margin-bottom: 0.625rem;
+  padding: 0;
   font-size: 0.9375rem;
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
+}
+
+.segmented .options {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: var(--radius);
+  background: var(--tint);
+}
+
+.segmented label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 2.75rem;
+  border-radius: var(--radius-sm);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease-out,
+    color 160ms ease-out;
+}
+
+.segmented input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.segmented label:has(input:checked) {
+  background: var(--panel);
   color: var(--ink);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.08);
+}
+
+.segmented label:has(input:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: -2px;
+}
+
+.segmented:disabled label {
+  cursor: default;
+}
+
+.hint {
+  margin: 0.5rem 0 0;
+  font-size: 0.875rem;
+}
+
+/* ---- The band's figure: the screen's key number, clear but not shouting -------------------------- */
+
+.note-figure {
+  display: grid;
+  justify-items: end;
+  text-align: right;
+}
+
+.note-figure span {
+  font-size: 0.8125rem;
+  font-weight: 500;
+  opacity: 0.82;
+}
+
+.note-figure strong {
+  font-size: clamp(1.75rem, 8vw, 2.25rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+}
+
+/* ---- Panels: soft tinted sheets that hold related rows, separated by hairlines ------------------- */
+
+.panel,
+.ledger,
+.trio {
+  margin: 0;
+  border-radius: var(--radius);
+  background: var(--panel);
+}
+
+.section {
+  margin-top: 1.75rem;
+}
+
+/* Start · Expected · Saved */
+.trio {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  padding: 0.875rem 0;
+}
+
+.trio div {
+  min-width: 0;
+  padding: 0 0.875rem;
+}
+
+.trio div + div {
+  border-left: 1px solid var(--rule);
+}
+
+.trio dt {
+  font-size: 0.8125rem;
+  color: var(--muted);
 }
 
 .trio dd {
   margin: 0.125rem 0 0;
   /* Three figures across a phone: shrink with the width rather than wrap "Rp" away from its number. */
-  font-size: clamp(0.8125rem, 3.5vw, 1rem);
-  font-weight: 800;
+  font-size: clamp(0.8125rem, 3.5vw, 0.9375rem);
+  font-weight: 600;
   white-space: nowrap;
 }
 
-/* Ledger: ruled rows on paper, amounts right-aligned in tabular figures, closing on a ruled sum. */
 .ledger {
   list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 2px solid var(--rule-strong);
+  padding: 0 1rem;
 }
 
 .ledger > li > a,
 .ledger > li > .row,
 .ledger > div,
-.ledger > li.sum {
+.ledger > li.sum,
+.rows a {
   display: flex;
   align-items: center;
   gap: 0.75rem;
   min-height: 3.5rem;
-  padding: 0.375rem 0;
+  padding: 0.5rem 0;
   border-bottom: 1px solid var(--rule);
   color: var(--ink);
   text-decoration: none;
 }
 
-.ledger > li > a:hover {
-  background: color-mix(in srgb, var(--ink) 4%, transparent);
+.ledger > li:last-child > a,
+.ledger > li:last-child > .row,
+.ledger > div:last-child,
+.ledger > li.sum:last-child {
+  border-bottom: 0;
+}
+
+.ledger > li > a,
+.rows a {
+  margin: 0 -1rem;
+  padding-inline: 1rem;
+  transition: background-color 160ms ease-out;
+}
+
+.ledger > li > a:hover,
+.rows a:hover {
+  background: var(--tint);
 }
 
 .ledger .name,
@@ -397,11 +438,12 @@ button.text {
   min-width: 0;
   display: flex;
   align-items: center;
-  font-weight: 600;
+  font-weight: 500;
 }
 
 .ledger .what {
   display: grid;
+  align-items: initial;
 }
 
 .ledger dd {
@@ -410,47 +452,111 @@ button.text {
 
 .amt,
 .ledger dd {
-  font-weight: 800;
+  font-weight: 600;
   white-space: nowrap;
   text-align: right;
 }
 
-.ledger app-icon {
+.ledger > li > a > app-icon[name='chevron'],
+.rows a > app-icon[name='chevron'] {
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  color: var(--faint);
+}
+
+/* A closing sum: the same row, its label quieter, its figure carrying the weight. */
+.ledger .sum > span:first-child,
+.ledger > div.sum > dt {
+  flex: 1;
   color: var(--muted);
+  font-weight: 500;
+}
+
+/* Wallet colour from [MASTER]: a soft dot. */
+.chip {
+  flex: none;
+  width: 0.625rem;
+  height: 0.625rem;
+  margin-right: 0.75rem;
+  border-radius: 50%;
+  /* Dark sheet colours (CIMB, Mandiri) would vanish on the dark panel without a faint ring. */
+  box-shadow: 0 0 0 1px light-dark(transparent, rgb(255 255 255 / 0.22));
+}
+
+/* A leading icon in a soft round badge: the eye finds rows by shape before reading them. */
+.badge {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: var(--tint);
+  color: var(--muted);
+}
+
+.badge app-icon {
   width: 1.125rem;
   height: 1.125rem;
 }
 
-.ledger .sum,
-.ledger > div.sum {
-  border-top: 1px solid var(--rule-strong);
-  border-bottom: 2px solid var(--rule-strong);
-  font-weight: 800;
+/* More's list */
+.rows {
+  display: grid;
+  margin-bottom: 2rem;
+  padding: 0 1rem;
+  border-radius: var(--radius);
+  background: var(--panel);
 }
 
-.ledger .sum > span:first-child {
+.rows a {
+  font-weight: 500;
+}
+
+.rows a:last-child {
+  border-bottom: 0;
+}
+
+.rows a > span:not(.badge) {
   flex: 1;
 }
 
-/* Wallet colour from [MASTER]: a small note-shaped swatch with a fine hatch. */
-.chip {
-  flex: none;
-  width: 1.375rem;
-  height: 0.875rem;
-  margin-right: 0.625rem;
-  border-radius: 2px;
-  background-image: repeating-linear-gradient(135deg, rgb(255 255 255 / 0.35) 0 1px, transparent 1px 4px);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.12);
+/* Disclosure: the long list of totals stays folded until asked for. */
+details.more-figures summary {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  color: var(--link);
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
 }
 
-/* Pending saves: the row is real, its stamp says where it stands. */
+details.more-figures summary::-webkit-details-marker {
+  display: none;
+}
+
+details.more-figures summary app-icon {
+  width: 1rem;
+  height: 1rem;
+  transition: transform 200ms ease-out;
+}
+
+details.more-figures[open] summary app-icon {
+  transform: rotate(90deg);
+}
+
+/* Pending saves: shown at once, stamped with where they stand, never added to totals. */
 .ledger li.pending .row {
-  border-bottom-style: dashed;
+  border-bottom: 0;
+  padding-bottom: 0.125rem;
 }
 
-.ledger li.pending .amt,
-.ledger li.pending .what {
-  opacity: 0.7;
+.ledger li.pending .what,
+.ledger li.pending .amt {
+  opacity: 0.65;
 }
 
 .stamp {
@@ -459,94 +565,34 @@ button.text {
   align-items: center;
   gap: 0.25rem 0.75rem;
   margin: 0;
-  padding: 0.375rem 0 0.625rem;
-  font-size: 0.8125rem;
-  color: var(--muted);
+  padding: 0 0 0.625rem 3rem;
   border-bottom: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.8125rem;
+}
+
+.ledger li.pending:last-child .stamp {
+  border-bottom: 0;
 }
 
 .stamp .mark {
-  padding: 0.0625rem 0.375rem;
-  border: 1.5px solid currentColor;
-  border-radius: 2px;
-  font-size: 0.6875rem;
-  font-weight: 800;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  padding: 0.125rem 0.5rem;
+  border-radius: 999px;
+  background: var(--tint);
+  font-size: 0.75rem;
+  font-weight: 600;
 }
 
 .ledger li.failed .stamp {
   color: var(--neg);
 }
 
+.ledger li.failed .stamp .mark {
+  background: color-mix(in srgb, var(--neg) 12%, transparent);
+}
+
 .stamp button.text {
-  min-height: 2.75rem;
   font-size: 0.875rem;
-}
-
-/* Native selects as ruled writing lines, like the inputs. */
-select {
-  width: 100%;
-  min-height: 3.25rem;
-  padding: 0 1.75rem 0 0.125rem;
-  border: 0;
-  border-bottom: 1px solid var(--rule-strong);
-  border-radius: 0;
-  background: transparent
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237f7a6a' stroke-width='1.75' stroke-linecap='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E")
-    no-repeat right 0.25rem center / 1.125rem;
-  color: var(--ink);
-  font: inherit;
-  appearance: none;
-}
-
-select:focus-visible {
-  outline: none;
-  border-bottom-color: var(--link);
-  box-shadow: 0 1px 0 var(--link);
-}
-
-select option {
-  background: var(--paper);
-  color: var(--ink);
-}
-
-input[type='date'] {
-  width: 100%;
-  min-height: 3.25rem;
-  padding: 0 0.125rem;
-  border: 0;
-  border-bottom: 1px solid var(--rule-strong);
-  border-radius: 0;
-  background: transparent;
-  color: var(--ink);
-  font: inherit;
-}
-
-input[type='date']:focus-visible {
-  outline: none;
-  border-bottom-color: var(--link);
-  box-shadow: 0 1px 0 var(--link);
-}
-
-[aria-invalid='true'] {
-  border-bottom-color: var(--neg) !important;
-}
-
-small.error {
-  font-weight: 600;
-}
-
-button.secondary {
-  min-height: 3.25rem;
-  border: 1px solid var(--rule-strong);
-  border-radius: 0.25rem;
-  background: transparent;
-  font-weight: 800;
-}
-
-button.secondary:hover {
-  background: color-mix(in srgb, var(--ink) 6%, transparent);
 }
 
 .visually-hidden {

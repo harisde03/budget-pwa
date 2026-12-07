@@ -36,7 +36,11 @@ export class Soon {
     <div class="page">
       <nav class="rows">
         @for (l of links; track l.path) {
-          <a [routerLink]="l.path">{{ l.label }}<app-icon name="chevron" /></a>
+          <a [routerLink]="l.path">
+            <span class="badge"><app-icon [name]="l.icon" /></span>
+            <span>{{ l.label }}</span>
+            <app-icon name="chevron" />
+          </a>
         }
       </nav>
       <fieldset class="segmented">
@@ -58,11 +62,11 @@ export class More {
   protected readonly theme = inject(Theme);
   protected readonly themes: ThemePref[] = ['system', 'light', 'dark'];
   protected readonly links = [
-    { path: '/more/history', label: S.more.history },
-    { path: '/more/loans', label: S.more.loans },
-    { path: '/more/settings', label: S.more.settings },
-    { path: '/setup', label: S.more.connection },
-  ];
+    { path: '/more/history', label: S.more.history, icon: 'history' },
+    { path: '/more/loans', label: S.more.loans, icon: 'loans' },
+    { path: '/more/settings', label: S.more.settings, icon: 'settings' },
+    { path: '/setup', label: S.more.connection, icon: 'link' },
+  ] as const;
 }
 
 @Component({

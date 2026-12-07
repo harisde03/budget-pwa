@@ -10,7 +10,7 @@
     <div class="tabs-inner">
       @for (t of tabs; track t.path) {
         <a [routerLink]="t.path" routerLinkActive="active" ariaCurrentWhenActive="page" [routerLinkActiveOptions]="{ exact: t.exact }">
-          <app-icon [name]="t.icon" />
+          <span class="pill"><app-icon [name]="t.icon" /></span>
           <span>{{ t.label }}</span>
         </a>
       }

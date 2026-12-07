@@ -34,59 +34,131 @@ import { S } from './strings';
           </div>
         </dl>
 
-        <h2>{{ S.home.wallets }}</h2>
-        <ul class="ledger">
+        <div class="section-head section">
+          <h2>{{ S.home.wallets }}</h2>
+          <span>{{ rp(s.totals.full) }}</span>
+        </div>
+        <ul class="cards">
           @for (w of wallets(); track w.name) {
             <li>
-              <a [routerLink]="['/transactions']" [queryParams]="{ wallet: w.name }" [attr.aria-label]="S.home.walletLink(w.name)">
-                <span class="name"><i class="chip" [style.background-color]="w.color"></i>{{ w.name }}
-                  @if (w.broker) { <small>{{ S.home.broker }}</small> }
+              <a class="card wallet" [routerLink]="['/transactions']" [queryParams]="{ wallet: w.name }" [attr.aria-label]="S.home.walletLink(w.name)">
+                <span class="top">
+                  <i class="chip" [style.background-color]="w.color"></i>
+                  <span class="name">{{ w.name }}</span>
+                  @if (w.broker) { <small class="tag">{{ S.home.broker }}</small> }
                 </span>
-                <span class="share">{{ pct(w.share) }}</span>
-                <span class="amt">{{ rp(w.balance) }}</span>
-                <app-icon name="chevron" />
+                <strong>{{ rp(w.balance) }}</strong>
+                <span class="share">{{ S.home.shareOf(pct(w.share), w.group) }}</span>
               </a>
             </li>
           }
-          <li class="sum"><span>{{ S.home.walletsTotal }}</span><span class="amt">{{ rp(s.totals.full) }}</span></li>
         </ul>
 
-        <h2>{{ S.home.totals }}</h2>
-        <dl class="ledger pairs">
-          <div><dt>{{ S.home.direct }}</dt><dd>{{ rp(s.totals.direct) }}</dd></div>
-          <div><dt>{{ S.home.indirect }}</dt><dd>{{ rp(s.totals.indirect) }}</dd></div>
-          <div><dt>{{ S.home.float }}</dt><dd>{{ rp(s.totals.float) }}</dd></div>
-          <div><dt>{{ S.home.portfolio }}</dt><dd>{{ rp(s.totals.portfolio) }}</dd></div>
-          <div>
-            <dt>{{ S.home.gainToday }}</dt>
-            <dd [class.pos]="(s.portfolioGainToday ?? 0) > 0" [class.neg]="(s.portfolioGainToday ?? 0) < 0">{{ rp(s.portfolioGainToday) }}</dd>
-          </div>
-          <div><dt>{{ S.home.lent }}</dt><dd>{{ rp(s.totals.lentThisMonth) }}</dd></div>
-          <div><dt>{{ S.home.repaid }}</dt><dd>{{ rp(s.totals.repaidThisMonth) }}</dd></div>
-          <div class="sum"><dt>{{ S.home.asset }}</dt><dd>{{ rp(s.totals.asset) }}</dd></div>
-        </dl>
+        <details class="more-figures section">
+          <summary><app-icon name="chevron" />{{ S.home.totals }}</summary>
+          <dl class="cards">
+            @for (t of totals(); track t.label) {
+              <div class="card stat">
+                <dt>{{ t.label }}</dt>
+                <dd [class.pos]="t.signed && (t.value ?? 0) > 0" [class.neg]="t.signed && (t.value ?? 0) < 0">{{ rp(t.value) }}</dd>
+              </div>
+            }
+          </dl>
+        </details>
       } @else if (!busy()) {
         <p class="muted">{{ S.home.empty }}</p>
       }
     </div>
   `,
   styles: `
-    h2 {
-      margin-top: 2rem;
+    .section-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 0.625rem;
     }
-    .ledger .name small {
-      margin-left: 0.5rem;
-      font-size: 0.6875rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
+    .section-head h2 {
+      margin: 0;
+    }
+    .section-head span {
       color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
+    }
+    /* Two cards per row on a phone, three when there is room. */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+      gap: 0.625rem;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+    .card {
+      display: grid;
+      align-content: start;
+      gap: 0.375rem;
+      min-height: 5.75rem;
+      padding: 0.875rem 1rem;
+      border-radius: var(--radius);
+      background: var(--panel);
+      color: var(--ink);
+      text-decoration: none;
+    }
+    a.card {
+      transition: background-color 160ms ease-out, transform 160ms ease-out;
+    }
+    a.card:hover {
+      background: color-mix(in srgb, var(--panel) 92%, var(--ink));
+    }
+    a.card:active {
+      transform: scale(0.98);
+    }
+    .wallet .top {
+      display: flex;
+      align-items: center;
+      min-width: 0;
+      font-size: 0.9375rem;
+      font-weight: 500;
+    }
+    .wallet .chip {
+      margin-right: 0.5rem;
+    }
+    .wallet .name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tag {
+      margin-left: auto;
+      padding: 0 0.375rem;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--muted);
+      font-size: 0.6875rem;
+    }
+    .wallet strong {
+      margin-top: auto;
+      font-size: 1.0625rem;
+      font-weight: 600;
+      white-space: nowrap;
     }
     .share {
       color: var(--muted);
-      font-size: 0.875rem;
-      min-width: 3ch;
-      text-align: right;
+      font-size: 0.8125rem;
+    }
+    .stat {
+      min-height: 4.5rem;
+    }
+    .stat dt {
+      color: var(--muted);
+      font-size: 0.8125rem;
+    }
+    .stat dd {
+      margin: 0;
+      font-weight: 600;
+      white-space: nowrap;
     }
   `,
 })
@@ -103,7 +175,27 @@ export class Home {
   /** Summary's wallet rows, with each wallet's colour and broker flag from [MASTER]. */
   protected readonly wallets = computed(() => {
     const meta = new Map((this.store.boot()?.data.wallets ?? []).map((w) => [w.name, w]));
-    return (this.sum()?.wallets ?? []).map((w) => ({ ...w, color: meta.get(w.name)?.color ?? 'transparent', broker: !!meta.get(w.name)?.broker }));
+    return (this.sum()?.wallets ?? []).map((w) => ({
+      ...w,
+      color: meta.get(w.name)?.color ?? 'transparent',
+      broker: !!meta.get(w.name)?.broker,
+      group: meta.get(w.name)?.group ?? '',
+    }));
+  });
+  protected readonly totals = computed(() => {
+    const s = this.sum();
+    if (!s) return [];
+    const t = s.totals;
+    return [
+      { label: S.home.direct, value: t.direct },
+      { label: S.home.indirect, value: t.indirect },
+      { label: S.home.float, value: t.float },
+      { label: S.home.asset, value: t.asset },
+      { label: S.home.portfolio, value: t.portfolio },
+      { label: S.home.gainToday, value: s.portfolioGainToday, signed: true },
+      { label: S.home.lent, value: t.lentThisMonth },
+      { label: S.home.repaid, value: t.repaidThisMonth },
+    ];
   });
   protected readonly status = computed(() =>
     this.busy() ? S.sync.updating : this.error() ? this.error() : this.stamped() ? S.sync.asOf(clock(this.stamped()!.at)) : S.sync.never,

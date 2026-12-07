@@ -130,28 +130,31 @@ const KINDS: Kind[] = ['expense', 'income', 'transfer'];
       gap: 0.5rem;
     }
     .cur {
-      font-size: 1.5rem;
-      font-weight: 800;
-      padding-bottom: 0.5rem;
+      padding-bottom: 0.625rem;
+      color: var(--muted);
+      font-size: 1.25rem;
+      font-weight: 500;
     }
     #amount {
-      font-size: 2.25rem;
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      min-height: 3.75rem;
+      min-height: 3.5rem;
+      font-size: 2rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
     .toggle {
       min-height: 2.75rem;
-      padding: 0 0.75rem;
-      border: 1px solid var(--rule-strong);
-      border-radius: 0.25rem;
-      background: transparent;
+      padding: 0 0.875rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--tint);
+      color: var(--muted);
       font-size: 0.875rem;
-      font-weight: 600;
+      font-weight: 500;
+      transition: background-color 160ms ease-out, color 160ms ease-out;
     }
     .toggle[aria-pressed='true'] {
-      background: var(--ink);
-      color: var(--paper);
+      background: color-mix(in srgb, var(--neg) 14%, transparent);
+      color: var(--neg);
     }
     .pair {
       display: grid;
@@ -159,10 +162,7 @@ const KINDS: Kind[] = ['expense', 'income', 'transfer'];
       gap: 1rem;
     }
     .opt {
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: none;
-      color: var(--muted);
+      color: var(--faint);
     }
     small.error:empty {
       display: none;

@@ -26,7 +26,7 @@ import { S } from './strings';
       height: 2.75rem;
       display: grid;
       place-items: center;
-      border: 1.5px solid rgb(246 241 228 / 0.55);
+      border: 1px solid rgb(246 241 228 / 0.35);
       border-radius: 50%;
       background: transparent;
       color: var(--on-note);

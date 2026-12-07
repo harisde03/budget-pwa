@@ -56,10 +56,8 @@ const WAVES = waves(640, 18, 9, 15);
       background: var(--note);
       color: var(--on-note);
       padding-top: env(safe-area-inset-top);
-      /* The note's frame: one fine line just inside the lower edge. */
-      box-shadow:
-        inset 0 -5px 0 var(--note),
-        inset 0 -6px 0 rgb(246 241 228 / 0.4);
+      /* A soft foot instead of a hard edge, so the page reads as one continuous sheet below the note. */
+      border-radius: 0 0 1.5rem 1.5rem;
     }
     .print {
       position: absolute;
@@ -69,22 +67,22 @@ const WAVES = waves(640, 18, 9, 15);
       fill: none;
       stroke-width: 0.6;
     }
-    /* Stronger print in dark, where the band ground is deeper. */
+    /* The rosette is the one ornament; the waves sit back behind it. */
     .waves {
-      stroke: light-dark(rgb(246 241 228 / 0.2), rgb(246 241 228 / 0.3));
+      stroke: light-dark(rgb(246 241 228 / 0.1), rgb(246 241 228 / 0.14));
     }
     .rosette {
-      stroke: light-dark(rgb(246 241 228 / 0.24), rgb(246 241 228 / 0.36));
+      stroke: light-dark(rgb(246 241 228 / 0.26), rgb(246 241 228 / 0.32));
     }
     .inner {
       position: relative;
       max-width: var(--measure);
       margin: 0 auto;
-      min-height: 9rem;
-      padding: 1.25rem 1.25rem 1rem;
+      min-height: 7.5rem;
+      padding: 1rem 1rem 1.125rem;
       display: grid;
       align-content: end;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
     .head {
       display: flex;
@@ -94,10 +92,10 @@ const WAVES = waves(640, 18, 9, 15);
     }
     h1 {
       margin: 0;
-      font-size: 2rem;
-      font-weight: 800;
-      line-height: 1.1;
-      letter-spacing: -0.015em;
+      font-size: 1.5rem;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.01em;
       text-wrap: balance;
     }
     .value {

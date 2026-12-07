@@ -4,7 +4,7 @@ export type ThemePref = 'system' | 'light' | 'dark';
 
 const KEY = 'budget.theme';
 // Status-bar colour matches the banknote band in each scheme.
-const BAND = { light: '#7b2d3b', dark: '#5e2232' };
+const BAND = { light: '#7d3743', dark: '#57232e' };
 
 // Storage can be blocked (private modes); the theme then simply follows the system.
 function read(): ThemePref {

@@ -2,6 +2,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, input, untracked } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Band } from './band';
+import { Icon } from './icon';
 import { MonthNav } from './month-nav';
 import { clock, dayTitle, monthTitle, rp } from './money';
 import { Draft, Entry, Kind, Pending, Store } from './store';
@@ -12,7 +13,7 @@ type Row = { kind: Kind; draft: Draft; entry?: Entry; pending?: Pending };
 /** Expenses, income and transfers for the month in one list, newest first, grouped by day with subtotals. */
 @Component({
   selector: 'app-transactions',
-  imports: [Band, MonthNav, RouterLink, NgTemplateOutlet],
+  imports: [Band, MonthNav, RouterLink, NgTemplateOutlet, Icon],
   template: `
     <app-band [title]="title()">
       <app-month-nav bandNav />
@@ -99,10 +100,11 @@ type Row = { kind: Kind; draft: Draft; entry?: Entry; pending?: Pending };
     </div>
 
     <ng-template #body let-r>
+      <span class="badge" [class.in]="r.kind === 'income'"><app-icon [name]="icon(r.kind)" /></span>
       <span class="what">
         <strong>{{ r.draft.description || r.draft.item || S.kinds[r.kind] }}</strong>
         <small>
-          <span class="kind">{{ S.kinds[r.kind] }}</span>
+          <span class="visually-hidden">{{ S.kinds[r.kind] }}:</span>
           @if (r.kind === 'transfer') {
             {{ r.draft.from }} → {{ r.draft.to }}
           } @else {
@@ -123,7 +125,7 @@ type Row = { kind: Kind; draft: Draft; entry?: Entry; pending?: Pending };
       margin-bottom: 0.5rem;
     }
     .day {
-      margin-top: 1.5rem;
+      margin-top: 1.25rem;
     }
     .day-head {
       display: flex;
@@ -131,21 +133,24 @@ type Row = { kind: Kind; draft: Draft; entry?: Entry; pending?: Pending };
       align-items: baseline;
       gap: 1rem;
       margin: 0;
-      padding-bottom: 0.375rem;
-      font-size: 0.9375rem;
+      padding: 0 0.25rem 0.5rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      font-weight: 500;
     }
     .day-sum {
       display: flex;
       gap: 0.75rem;
-      font-weight: 600;
-      font-size: 0.875rem;
+    }
+    .badge.in {
+      color: var(--pos);
     }
     .what {
       display: grid;
       min-width: 0;
     }
     .what strong {
-      font-weight: 600;
+      font-weight: 500;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
@@ -156,13 +161,6 @@ type Row = { kind: Kind; draft: Draft; entry?: Entry; pending?: Pending };
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
-    }
-    .kind {
-      font-size: 0.6875rem;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      text-transform: uppercase;
-      margin-right: 0.375rem;
     }
     .month-sum {
       margin-top: 2rem;
@@ -176,6 +174,9 @@ export class Transactions {
   protected readonly rp = rp;
   protected readonly dayTitle = dayTitle;
   protected readonly abs = Math.abs;
+  protected icon(kind: Kind) {
+    return ({ expense: 'out', income: 'in', transfer: 'transfer' } as const)[kind];
+  }
   /** Filters live in the URL, so Home's wallet links and Back keep them. */
   readonly wallet = input<string | undefined>();
   readonly item = input<string | undefined>();
