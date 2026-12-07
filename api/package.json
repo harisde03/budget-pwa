@@ -6,7 +6,8 @@
     "build": "node build.mjs",
     "typecheck": "tsc --noEmit",
     "test": "node build.mjs && esbuild test/api.test.ts --bundle --platform=node --log-level=warning | node",
-    "push:test": "npm run typecheck && npm run build && clasp -P .clasp.test.json push"
+    "push:test": "npm run typecheck && npm run build && clasp -P .clasp.test.json push",
+    "push:prod": "npm run typecheck && npm run build && clasp -P .clasp.prod.json push"
   },
   "devDependencies": {
     "@google/clasp": "^3.4.1",
