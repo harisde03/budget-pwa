@@ -8,6 +8,7 @@ import { parseMonth, parseYmd } from '../src/sheet';
 import { feeEntry, sameEntry, validateEntry } from '../src/entries';
 import { parseSummary } from '../src/summary';
 import { runs } from '../src/budget';
+import { sameLoan, validateLoan } from '../src/loans';
 
 // copyMonth writes only item rows: consecutive runs, skipping the blank rows between groups.
 assert.deepEqual(runs([7, 8, 9, 11, 12, 30]), [[7, 3], [11, 2], [30, 1]]);
@@ -90,6 +91,21 @@ assert.deepEqual(fieldsOf(() => feeEntry({ ...tr, fee: '2500' })), ['fee']);
 const row = { date: '2026-12-06', amount: 12000, description: 'Martabak PP', item: 'Makan', wallet: 'Dompet' };
 assert.equal(sameEntry('expense', row, { ...row }), true);
 assert.equal(sameEntry('expense', row, { ...row, amount: 13000 }), false);
+
+// Loans: Lent/Repaid positive with a wallet; Adjust either sign, never zero, no wallet; new borrowers allowed.
+const W = ['Dompet', 'BSI'];
+const lent = { date: '2026-12-07', borrower: ' Rafi ', type: 'Lent', amount: 150000, wallet: 'Dompet', description: 'Servis' };
+assert.deepEqual([validateLoan(lent, W).borrower, validateLoan(lent, W).wallet], ['Rafi', 'Dompet']);
+assert.deepEqual(fieldsOf(() => validateLoan({ ...lent, type: 'Repaid', amount: -1 }, W)), ['amount']);
+assert.deepEqual(fieldsOf(() => validateLoan({ ...lent, wallet: 'Bank' }, W)), ['wallet']);
+assert.deepEqual(fieldsOf(() => validateLoan({ ...lent, type: 'Adjust', amount: -292000 }, W)), ['wallet']);
+assert.equal(fieldsOf(() => validateLoan({ ...lent, type: 'Adjust', amount: -292000, wallet: '' }, W)), null);
+assert.equal(fieldsOf(() => validateLoan({ date: '2026-12-07', borrower: 'MM', type: 'Adjust', amount: 200000 }, [])), null); // settle's row
+assert.deepEqual(fieldsOf(() => validateLoan({ date: 'x', borrower: '', type: 'Gift', amount: 0 }, W)), ['date', 'borrower', 'type', 'amount', 'wallet']);
+const loanRow = { date: '2026-12-04', borrower: 'MM', description: 'MM Pinjem', type: 'Lent', amount: 200000, wallet: 'Dompet' };
+assert.equal(sameLoan(loanRow, { ...loanRow }), true);
+assert.equal(sameLoan({ ...loanRow, type: 'Adjust', wallet: '' }, { ...loanRow, type: 'Adjust', wallet: undefined }), true);
+assert.equal(sameLoan(loanRow, { ...loanRow, amount: 1 }), false);
 
 // Summary parsing, on the test copy's layout (A1:M60, values as getValues returns them).
 const g: unknown[][] = Array.from({ length: 60 }, () => Array(13).fill(''));

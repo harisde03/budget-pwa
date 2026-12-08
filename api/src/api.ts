@@ -3,6 +3,7 @@ import { AppError } from './sheet';
 import { bootstrap, summaryGet } from './bootstrap';
 import { copyMonth, setPlanned } from './budget';
 import { BLOCKS, create, list, remove, update } from './entries';
+import { loanCreate, loanDelete, loansGet, loanSettle, loanUpdate } from './loans';
 
 type Handler = (params: Record<string, unknown>, clientId: unknown) => unknown;
 
@@ -12,6 +13,11 @@ const ACTIONS: Record<string, Handler> = {
   'transactions.list': list,
   'budget.setPlanned': setPlanned,
   'budget.copyMonth': copyMonth,
+  'loans.get': loansGet,
+  'loan.create': loanCreate,
+  'loan.update': loanUpdate,
+  'loan.delete': loanDelete,
+  'loan.settle': loanSettle,
 };
 for (const b of BLOCKS) {
   ACTIONS[`${b}.create`] = (p, cid) => create(b, p, cid);

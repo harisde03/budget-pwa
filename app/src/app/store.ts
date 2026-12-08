@@ -34,6 +34,12 @@ export type Entry = Draft & { ref: Ref; kind: Kind };
 /** A new entry in the offline queue: waiting to be sent, being sent, or refused / unreachable (Retry). */
 export type Pending = { clientId: string; kind: Kind; draft: Draft; state: 'waiting' | 'syncing' | 'failed'; error?: string };
 type Stamped<T> = { data: T; at: number };
+export type LoanType = 'Lent' | 'Repaid' | 'Adjust';
+export type LoanDraft = { date: string; borrower: string; type: LoanType; amount: number; wallet: string; description: string };
+export type Loan = LoanDraft & { ref: { tab: 'Loans'; block: 'loan'; id: number } };
+/** The sheet's per-borrower figures; a settled borrower has owed 0 and no figures. */
+export type Borrower = { name: string; lent: number | null; repaid: number | null; owed: number; settled?: boolean };
+export type Loans = { stillOwed: number | null; borrowers: Borrower[]; entries: Loan[] };
 
 export const SELISIH = 'Selisih saldo';
 const FRESH_MS = 60_000;
@@ -90,6 +96,7 @@ export class Store {
   readonly boot = signal<Stamped<Boot> | null>(read('budget.boot', null));
   readonly summaries = signal<Record<string, Stamped<Summary>>>(read('budget.summaries', {}));
   readonly lists = signal<Record<string, Stamped<Entry[]>>>(read('budget.lists', {}));
+  readonly loans = signal<Stamped<Loans> | null>(read('budget.loans', null));
   /** The offline queue, newest first. Read from IndexedDB at start-up; written back on every change once read. */
   readonly outbox = signal<Pending[]>([]);
   private readonly outboxRead = signal(false);
@@ -119,6 +126,7 @@ export class Store {
     effect(() => write('budget.boot', this.boot()));
     effect(() => write('budget.summaries', this.summaries()));
     effect(() => write('budget.lists', this.lists()));
+    effect(() => write('budget.loans', this.loans()));
     effect(() => write('budget.recent', this.recent()));
     effect(() => write('budget.hide', this.hideAmounts()));
     effect(() => write('budget.welcome', this.welcome()));
@@ -406,6 +414,38 @@ export class Store {
     if (r.summary) this.putSummary(r.summary);
     else void this.loadSummary(to);
     return r.copied;
+  }
+
+  // ---- loans (online only, like the plan: Loans has no offline queue) ----------------------------
+
+  loadLoans() {
+    return this.guarded('loans', async () => {
+      const data = await this.api.call<Loans>('loans.get', { includeSettled: true });
+      this.loans.set({ data, at: Date.now() });
+    });
+  }
+
+  /** loan.create / .update / .delete / .settle, then the Loans figures again (the write returns only the summary). */
+  async loanWrite<T extends { summary: Summary | null; movedFrom?: string }>(action: string, params: object, clientId?: string) {
+    const r = await this.api.call<T>(action, params, { clientId });
+    this.putSummary(r.summary);
+    if (r.movedFrom) void this.loadSummary(r.movedFrom);
+    void this.loadLoans();
+    return r;
+  }
+
+  /** Take a deleted entry out of the cached Loans at once; the background reload brings the figures. */
+  /** Show a settle at once; the background reload brings the sheet's own figures. */
+  settledLocally(name: string, amount: number) {
+    this.loans.update((l) => l && { ...l, data: {
+      ...l.data,
+      stillOwed: l.data.stillOwed === null ? null : l.data.stillOwed - amount,
+      borrowers: l.data.borrowers.map((b) => (b.name === name ? { name, lent: null, repaid: null, owed: 0, settled: true } : b)),
+    } });
+  }
+
+  dropLoan(id: number) {
+    this.loans.update((l) => l && { ...l, data: { ...l.data, entries: l.data.entries.filter((e) => e.ref.id !== id) } });
   }
 
   // ---- recent choices first ------------------------------------------------

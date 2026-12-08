@@ -5,6 +5,7 @@ import { Budget } from './budget';
 import { Api } from './api';
 import { EntryForm } from './entry-form';
 import { Home } from './home';
+import { Loans } from './loans';
 import { More, Setup, Soon } from './pages';
 import { S } from './strings';
 
@@ -24,7 +25,7 @@ export const routes: Routes = [
       { path: 'more', component: More },
       { path: 'more/portfolio', component: Soon, data: { title: S.more.portfolio } },
       { path: 'more/history', component: Soon, data: { title: S.more.history } },
-      { path: 'more/loans', component: Soon, data: { title: S.more.loans } },
+      { path: 'more/loans', component: Loans },
       { path: 'more/settings', component: Soon, data: { title: S.more.settings } },
       // Milestone 3's links and installs open on the old names.
       { path: 'transactions', redirectTo: 'activity' },

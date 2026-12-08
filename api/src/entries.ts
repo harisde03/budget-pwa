@@ -55,7 +55,7 @@ export function sameEntry(block: Block, row: Entry, before: Record<string, unkno
 
 // shortcut: setup lists are cached 5 minutes outside the write generation, so a wallet or item just added
 // in the sheet can be refused for up to 5 minutes; read them fresh if that ever bites.
-function lists(block: Block): Lists {
+export function lists(block: Block): Lists {
   const cache = CacheService.getScriptCache();
   const key = `lists:${block}`;
   const hit = cache.get(key);
